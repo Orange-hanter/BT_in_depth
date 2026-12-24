@@ -84,6 +84,8 @@ AG → HF: OK
 # теперь AG может инициировать SCO link
 ```
 
+Настоящая трасса отличается от канона. `AT+CHLD=?` приходит, только если обе стороны объявили three-way calling в `BRSF`. PipeWire отправляет `+BCS` сразу после `AT+CMER`, не дожидаясь `AT+BCC`. Между командами встречаются вендорные (`AT+XAPL`, `AT+IPHONEACCEV`); на незнакомые AG отвечает `ERROR`, и это не сбой.
+
 ### 5. Звонок (call presentation)
 
 При входящем звонке на phone:
@@ -114,7 +116,7 @@ AG → HF: +CIEV: 2,0
 
 CVSD (8 kHz) vs mSBC (16 kHz wideband). `AT+BCS=2` для mSBC.
 
-В `btmon` после AT-handshake посмотри `Setup_Synchronous_Connection` параметры. Air mode = `Transparent` для mSBC, `CVSD` для CVSD.
+В `btmon` после AT-handshake посмотри `Enhanced_Setup_Synchronous_Connection` (0x043D; на старых контроллерах — `Setup_Synchronous_Connection`, 0x0428) и `Synchronous_Connection_Complete`. Air mode = `Transparent` для mSBC, `CVSD` для CVSD.
 
 ## Критерии успеха
 

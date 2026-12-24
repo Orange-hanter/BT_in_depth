@@ -37,15 +37,19 @@ wpctl status | grep -A 5 Bluetooth
 ```bash
 pactl list cards | grep -A 50 "$CARD" | head -80
 # увидишь Profiles:
-#   a2dp-sink-aac
+#   a2dp-sink                 (codec AAC)
 #   a2dp-sink-sbc
-#   headset-head-unit-msbc
+#   a2dp-sink-sbc_xq
+#   headset-head-unit         (codec MSBC)
+#   headset-head-unit-cvsd
 #   off
 ```
 
+Codec с наивысшим приоритетом получает имя без суффикса. Если это AAC, профиля `a2dp-sink-aac` нет и команда ответит `No such entity`. Бери имена из своего списка.
+
 Переключи:
 ```bash
-pactl set-card-profile $CARD a2dp-sink-aac
+pactl set-card-profile $CARD a2dp-sink-sbc
 ```
 
 ## 5. Какие codec'и доступны

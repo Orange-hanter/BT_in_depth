@@ -62,10 +62,12 @@ sudo kill %1
 3. AVDTP signaling channel (PSM 0x0019) connect.
 4. AVDTP commands:
    - `AVDTP_DISCOVER` (0x01): источник запрашивает endpoints.
-   - `AVDTP_GET_CAPABILITIES` (0x02): подробности конкретного endpoint.
+   - `AVDTP_GET_ALL_CAPABILITIES` (0x0C): подробности конкретного endpoint. Со старыми устройствами (AVDTP до 1.3) — `AVDTP_GET_CAPABILITIES` (0x02).
    - `AVDTP_SET_CONFIGURATION` (0x03): выбор codec + параметры.
    - `AVDTP_OPEN` (0x06): открыть streaming канал (другой L2CAP CID).
-   - `AVDTP_START` (0x07): начать поток.
+   - `AVDTP_DELAYREPORT` (0x0D): наушники сообщают свою задержку, если поддерживают; приходит от sink.
+   - `AVDTP_START` (0x07): начать поток. Приходит, когда пошёл звук, а не при подключении.
+   - `AVDTP_SUSPEND` (0x09): звук остановлен. При смене codec'а — `AVDTP_CLOSE` (0x08) и новый `SET_CONFIGURATION`.
 5. Media data — на streaming канале, в L2CAP packets.
 
 ### 3. Чтение AVDTP-параметров
@@ -83,9 +85,9 @@ sudo kill %1
 ### 4. Эксперимент с codec'ом
 
 ```bash
-pactl set-card-profile bluez_card.AA_BB_.. a2dp-sink-aac
-# или
+pactl list cards | grep a2dp-sink                             # какие профили есть
 pactl set-card-profile bluez_card.AA_BB_.. a2dp-sink-sbc
+pactl set-card-profile bluez_card.AA_BB_.. a2dp-sink          # codec с наивысшим приоритетом, например AAC
 ```
 
 При недоступности профиля codec не поддерживают наушники либо нет плагина `libspa-codec-bluez5-<codec>.so`. Имя пакета зависит от дистрибутива: Debian/Ubuntu — `libspa-0.2-bluetooth`, Fedora — `pipewire-codec-aptx` из RPM Fusion, Arch — `pipewire-audio` плюс `libldac` и `libfreeaptx`.
