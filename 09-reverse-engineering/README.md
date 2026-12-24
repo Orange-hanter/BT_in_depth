@@ -21,7 +21,7 @@
 - ★ Mike Ryan, _Bluetooth: With Low Energy comes Low Security_ (USENIX paper).
 - ★ Mantz, Heinze, Hollick, _InternalBlue: Bluetooth Binary Patching and Experimentation Framework_.
 - ★ Sniffle (NCC Group) docs.
-- Apress, _The Hardware Hacker_ (Bunnie) — общая методология RE.
+- Andrew «bunnie» Huang, _The Hardware Hacker_ (No Starch Press) — общая методология RE.
 - frida.re — для Android RE.
 
 ## Поток

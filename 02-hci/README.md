@@ -14,9 +14,9 @@ HCI — это _контракт_ между BT-чипом и операцион
 
 - ★ Core Spec **Vol 4 Part E** «Host Controller Interface» — главный документ.
 - ★ Core Spec **Vol 4 Part B** (USB), **Part C** (UART) — транспорты.
-- `linux/Documentation/bluetooth/` (если есть).
+- BlueZ `doc/hci-protocol.rst`, `doc/btmon-hci-init.rst`.
 - `linux/net/bluetooth/hci_core.c`, `hci_event.c`, `hci_sock.c`.
-- `linux/include/uapi/linux/bluetooth.h` — UAPI.
+- `bluez/lib/bluetooth/hci.h` — структуры для userspace (в UAPI ядра заголовков Bluetooth нет).
 
 ## Поток модуля
 
@@ -28,7 +28,7 @@ HCI — это _контракт_ между BT-чипом и операцион
 
 | #  | Файл                                                     | Тема                                    |
 | -- | -------------------------------------------------------- | --------------------------------------- |
-| 03 | [project-03-hci-sniffer.md](project-03-hci-sniffer.md)   | Свой парсер `btmon`-вывода              |
+| 03 | [project-03-hci-sniffer.md](project-03-hci-sniffer.md)   | Свой парсер HCI-пакетов              |
 | 04 | [project-04-raw-hci.md](project-04-raw-hci.md)           | Raw HCI socket: своя `hcitool`          |
 | 05 | [project-05-btsnoop-parser.md](project-05-btsnoop-parser.md) | Парсер btsnoop с GATT-decoder       |
 

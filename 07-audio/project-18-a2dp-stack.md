@@ -11,7 +11,7 @@
 - SBC codec параметры (sampling, channels, blocks, subbands, allocation method, bitpool).
 - Codec extensions: AAC, aptX (classic/HD/LL/Adaptive), LDAC.
 - AVRCP control plane.
-- PipeWire BT module flow.
+- Работа SPA-плагина `bluez5`.
 - Choosing codec при паре «source supports {SBC, AAC, aptX}, sink supports {SBC, aptX}».
 
 ## Этапы
@@ -27,11 +27,11 @@
 [PipeWire server]
        │
        ▼
-[module-bluez5] — talks to BlueZ over D-Bus, и одновременно держит L2CAP socket для media
+[SPA-плагин bluez5, загружает WirePlumber] — говорит с BlueZ по D-Bus и держит L2CAP-сокет для media (fd от MediaTransport1.Acquire)
        │
        ▼ (SBC/AAC/aptX/LDAC encoder в user-space)
-[BlueZ profile_a2dp_source]
-       │ AVDTP signaling
+[bluetoothd, profiles/audio/a2dp.c] — только AVDTP signaling, media через него не проходит
+       │
        ▼
 [kernel L2CAP socket]
        │ ACL data over L2CAP CID
@@ -73,9 +73,10 @@ sudo kill %1
 В `Set Configuration` ищи Media Codec Capabilities. Сравни со спекой A2DP 1.4.
 
 Для SBC payload-byte:
-- byte 0: sampling_frequency | channel_mode (high nibble), block_length | subbands | allocation_method (low nibble).
-- byte 1: min_bitpool.
-- byte 2: max_bitpool.
+- byte 0: sampling_frequency (биты 7–4) | channel_mode (биты 3–0).
+- byte 1: block_length (биты 7–4) | subbands (биты 3–2) | allocation_method (биты 1–0).
+- byte 2: min_bitpool.
+- byte 3: max_bitpool.
 
 Заполни таблицу из своего лога.
 
@@ -87,7 +88,7 @@ pactl set-card-profile bluez_card.AA_BB_.. a2dp-sink-aac
 pactl set-card-profile bluez_card.AA_BB_.. a2dp-sink-sbc
 ```
 
-При недоступности профиля — нет нужного плагина. Установи `pipewire-codec-aac`, `libldac`, `libfreeaptx`.
+При недоступности профиля codec не поддерживают наушники либо нет плагина `libspa-codec-bluez5-<codec>.so`. Имя пакета зависит от дистрибутива: Debian/Ubuntu — `libspa-0.2-bluetooth`, Fedora — `pipewire-codec-aptx` из RPM Fusion, Arch — `pipewire-audio` плюс `libldac` и `libfreeaptx`.
 
 ### 5. Throughput / quality
 
@@ -121,7 +122,7 @@ playerctl next
 ```bash
 # для sink-mode:
 pactl set-card-profile bluez_card.AA_BB_.. a2dp-source
-# theard-side: на phone выбери «play through Linux»
+# на телефоне выбери Linux-машину как аудиовыход
 ```
 
 ## Критерии успеха
@@ -135,12 +136,12 @@ pactl set-card-profile bluez_card.AA_BB_.. a2dp-source
 
 - Compile свой PipeWire codec-plugin (например, эксперимент с FLAC-like lossless).
 - Замени bitpool в SBC — увидишь, как меняется bitrate.
-- Имитируй weak signal: положи BT в железный «клетку» / разделение комнатой. Смотри, как BT-стек реагирует (drop, lower bitpool, re-buffer).
+- Имитируй weak signal: накрой адаптер металлической коробкой или унеси наушники в другую комнату. Смотри, как BT-стек реагирует (drop, lower bitpool, re-buffer).
 
 ## Ресурсы
 
 - A2DP spec 1.4.
 - AVDTP spec.
-- PipeWire BlueZ wiki: https://docs.pipewire.org/page_module_bluez5.html
+- WirePlumber, настройка Bluetooth: https://pipewire.pages.freedesktop.org/wireplumber/daemon/configuration/bluetooth.html
 - `bluez/profiles/audio/`.
-- Pieter Hintjens, Ричард Хьюз — статьи про BlueZ audio.
+- BlueZ `doc/btmon-a2dp.rst` — разобранная трасса A2DP.

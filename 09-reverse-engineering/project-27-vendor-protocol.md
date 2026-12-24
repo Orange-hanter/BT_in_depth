@@ -28,7 +28,7 @@ a) **Android btsnoop**:
 - Developer options → Bluetooth HCI snoop log.
 - Reset через Toggle Bluetooth.
 - Воспроизведи каждую функцию приложения отдельно (open app, view battery, change setting, sync data, ...).
-- `adb pull /sdcard/btsnoop_hci.log session.snoop`.
+- `adb bugreport`, затем достань из архива `btsnoop_hci.log` (пути — в [warmup.md](warmup.md)).
 
 b) **Свой sniffer (опционально)**:
 - nRF Sniffer параллельно — capture air traffic.
@@ -46,7 +46,7 @@ adb pull /data/app/...com.vendor.app.../base.apk
 
 ```bash
 # jadx — best for Java/Kotlin
-sudo apt install jadx
+# релизы: https://github.com/skylot/jadx/releases
 jadx -d ./decompiled base.apk
 
 # или apktool для resources
@@ -102,7 +102,7 @@ Java.perform(() => {
 - Checksum: XOR all bytes except itself
 - Commands:
   - 33 01 .. = power state (off=0, on=1)
-  - 33 05 R G B 00 ... = static color
+  - 33 05 02 R G B 00 ... = static color
   - 33 0a .. = brightness
 ```
 
@@ -112,14 +112,15 @@ Java.perform(() => {
 
 ```python
 import asyncio
+from functools import reduce
+from operator import xor
 from bleak import BleakClient
 
 CHAR_UUID = "00010203-..."
 
 async def set_color(addr, r, g, b):
-    cmd = bytes([0x33, 0x05, 0x02, r, g, b])
-    cmd += bytes([0]*(19 - len(cmd)))  # pad to 19
-    cmd += bytes([sum(cmd) ^ 0xFF & 0xFF])  # checksum (proto-specific)
+    cmd = bytes([0x33, 0x05, 0x02, r, g, b]).ljust(19, b"\x00")
+    cmd += bytes([reduce(xor, cmd)])  # checksum: XOR всех байт
     async with BleakClient(addr) as c:
         await c.write_gatt_char(CHAR_UUID, cmd)
 
@@ -130,7 +131,7 @@ asyncio.run(set_color("AA:..", 255, 0, 0))
 
 Если контрибутишь — хорошо. Открытые проекты, что уже сделали это для конкретных устройств:
 - `python-miio` (Xiaomi)
-- `bluepy-tools`
+- `bleak`-библиотеки организации Bluetooth-Devices на GitHub
 - ESPHome custom components
 - Home Assistant BLE integrations
 
@@ -138,7 +139,7 @@ asyncio.run(set_color("AA:..", 255, 0, 0))
 
 - Документация vendor-протокола минимум 3 командами.
 - Свой Python-клиент управляет device'ом.
-- Бы открытый PR на community repo с findings (опц.).
+- (Опц.) Открыт PR в community repo с результатами.
 
 ## Расширения
 

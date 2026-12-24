@@ -20,7 +20,7 @@ GATT — самый видимый «современный BT». Все IoT, we
 - ★ Core Spec **Vol 6 Part B** «LE Link Layer».
 - ★ Core Spec Supplement (CSS) — AD-structure detail.
 - ★ Robin Heydon, _Bluetooth Low Energy: The Developer's Handbook_ (книга).
-- BlueZ `doc/gatt-api.*`, `doc/advertising-api.*`.
+- BlueZ `doc/org.bluez.Gatt*.rst`, `doc/org.bluez.LEAdvertis*.rst`.
 
 ## Поток
 

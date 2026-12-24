@@ -10,7 +10,7 @@
 - HFP service discovery через SDP.
 - RFCOMM channel для AT-commands.
 - AT-command set (HFP 1.8 standard): `AT+BRSF`, `+CIND`, `+CMER`, `AT+CHLD`, etc.
-- Codec negotiation (CVSD vs mSBC): `AT+BCS=?`.
+- Codec negotiation (CVSD vs mSBC): `AT+BAC`, `+BCS`, `AT+BCS`.
 - SCO/eSCO link setup после AT-handshake.
 
 ## Этапы
@@ -36,7 +36,7 @@ bluetoothctl connect AA:BB:..
 sudo kill %1
 ```
 
-В Wireshark: filter `btrfcomm`. Видны строки «AT+...» в payload.
+В Wireshark: filter `btrfcomm` (сами AT-команды — `bthfp`). Видны строки «AT+...» в payload.
 
 ### 3. Эмулировать AG руками
 
@@ -106,7 +106,7 @@ AG → HF: +CIEV: 2,0
 
 ### 6. Тестовое окружение
 
-Если нет phone'а для тестов — используй `oFono` или другой `phone-сim` стек на втором Linux. Сложнее, но воспроизводимо.
+Если нет phone'а для тестов — используй `oFono` с эмулятором телефона `ofono-phonesim` на втором Linux. Сложнее, но воспроизводимо.
 
 Простая альтернатива: подключи наушники, а с Linux side запусти скрипт, который через AT-канал шлёт `+CIEV` и `RING` события как будто звонок.
 
@@ -132,5 +132,6 @@ CVSD (8 kHz) vs mSBC (16 kHz wideband). `AT+BCS=2` для mSBC.
 ## Ресурсы
 
 - HFP 1.8 spec.
-- BlueZ `profiles/audio/hfp_ag.c`, `profiles/audio/transport.c`.
-- oFono: https://01.org/ofono.
+- BlueZ `profiles/audio/hfp-hf.c`, `profiles/audio/telephony.c`, `doc/btmon-hfp.rst`.
+- PipeWire `spa/plugins/bluez5/backend-native.c` — встроенный HFP AG/HF.
+- oFono: https://git.kernel.org/pub/scm/network/ofono/ofono.git.

@@ -16,7 +16,7 @@
 - ★ Core Spec **Vol 3 Part B** «SDP».
 - Core Spec **Vol 4 Part E** sections on ACL/SCO.
 - RFCOMM spec (Bluetooth supplement).
-- BlueZ: `lib/bluetooth.h`, `lib/l2cap.h`, `lib/rfcomm.h`, `lib/sco.h`.
+- BlueZ: `lib/bluetooth/{bluetooth,l2cap,rfcomm,sco}.h`, `doc/l2cap-protocol.rst`, `doc/rfcomm-protocol.rst`, `doc/sco-protocol.rst`.
 
 ## Поток
 

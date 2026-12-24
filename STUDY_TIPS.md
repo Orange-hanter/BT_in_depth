@@ -15,7 +15,7 @@
 
 ### 2. Всегда два терминала: один с командой, другой с btmon
 
-В обычной разработке `strace` — опционален. В BT-разработке `btmon` — **обязателен и постоянен**. Заведи habit: открываешь BT-сессию — открываешь `sudo btmon -w session.snoop`.
+В обычной разработке `strace` — опционален. В BT-разработке `btmon` — **обязателен и постоянен**. Заведи привычку: открываешь BT-сессию — открываешь `sudo btmon -w session.snoop`.
 
 ### 3. Бытовая боль = идеальный учебный материал
 
@@ -30,7 +30,7 @@ Intel BT8265, RTL8761, BCM4356, MTK7921, QCA6390 — каждый со свои�
 ```bash
 btmgmt info             # supported features
 hciconfig -a            # фичи, версия LMP/HCI
-hcitool ver             # версия чипа
+hciconfig hci0 version  # версия и производитель чипа
 ```
 
 Если твой контроллер не поддерживает LE Coded PHY — невозможно тестировать LE Long Range. Зафиксируй capabilities в `lab-notes/`.
@@ -75,7 +75,7 @@ hcitool ver             # версия чипа
 
 ## Ресурсы при ступоре
 
-1. `btmon -t -r <session>` — повтор сессии с временными метками.
+1. `btmon -T -r <session>` — повтор сессии с датой и временем.
 2. `dmesg | grep -iE 'bluetooth|hci'` — kernel-level события.
 3. `journalctl -u bluetooth -f` — `bluetoothd` логи.
 4. Bluetooth SIG spec (https://bluetooth.com/specifications).

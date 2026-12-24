@@ -8,12 +8,13 @@
 
 - Linux-машина или VM с возможностью прокинуть USB.
 - Минимум 1 USB BT-донгл (лучше 2 разных производителей — Realtek и Intel/CSR).
-- Минимум 1 BT-устройство для тестов: BT-наушники, BT-мышь, BT-клавиатура, BLE-таг (Tile/MiBand/AirTag — любой).
+- Минимум 1 BT-устройство для тестов: BT-наушники, BT-мышь, BT-клавиатура, BLE-таг или браслет.
 
 ### Hardware (опциональный, для глубоких модулей)
 
-- nRF52840 USB Dongle (~$10) — для роли «GATT-устройства» и для sniffer'а в модуле 09.
-- Ubertooth One ($120) — sniffer BR/EDR + LE для модуля 09.
+- nRF52840 USB Dongle (~$10) — для роли «GATT-устройства» и для nRF Sniffer в модуле 09.
+- Донгл на TI CC2652P (например, Sonoff Zigbee 3.0 USB Dongle Plus, ~$20) — для sniffer'а Sniffle в модуле 09.
+- Ubertooth One ($120, снят с производства) — sniffer BR/EDR + LE для модуля 09.
 - Raspberry Pi 4/5 с встроенным BT (UART) — для понимания UART-BT-стека.
 - ESP32 development board — альтернатива nRF52 для custom-GATT-устройств.
 
@@ -24,7 +25,7 @@
 - PipeWire 1.0+.
 - Tools: `bluez`, `bluez-tools`, `bluetuith` (TUI), `wireshark`, `dpkg-source` (для пересборки BlueZ).
 - Headers: `libbluetooth-dev`, `libdbus-1-dev`, `linux-headers-*`.
-- Python: `dbus-next`, `bleak`, `pydbus`.
+- Python: `dbus-next`, `bleak` (в venv).
 
 ## Поток модуля
 
@@ -35,7 +36,6 @@
 ## Чтение
 
 - BlueZ README, INSTALL.
-- `Documentation/admin-guide/sysctl/net.rst`, секция bluetooth.
 - BlueZ doc/*.rst в исходниках.
 
 ## Бюджет

@@ -6,7 +6,7 @@
 2. Как Linux идентифицирует подключённый USB BT-донгл?
 3. Где живут firmware-blob'ы для BT-чипов?
 4. Что такое `BTUSB_*` quirks в `usb_device_id` таблице?
-5. Почему firmware Intel BT нельзя «просто patchить» силами community?
+5. Почему firmware Intel BT нельзя «просто пропатчить» силами community?
 6. Чем `hci_register_dev` отличается от `hci_alloc_dev`?
 7. Структура `struct hci_dev` — назови 5 ключевых полей.
 8. Как Linux отправляет HCI command в driver? Какая callback'а?

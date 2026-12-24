@@ -14,7 +14,7 @@
 - ★ Core Spec **Vol 1 Part A** «Architecture» — обязательно.
 - ★ Core Spec **Vol 3 Part C** «Generic Access Profile» — обзор.
 - BlueZ `doc/` README.
-- Linux: `Documentation/bluetooth/` (если есть).
+- BlueZ `doc/btmon-*.rst` — разобранные примеры трасс.
 
 ## Поток модуля
 

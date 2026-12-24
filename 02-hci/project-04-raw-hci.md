@@ -43,7 +43,7 @@ static int open_hci(int dev_id, int channel) {
 ```
 
 `HCI_CHANNEL_RAW` (0) — параллельно с ядром, видит трафик.
-`HCI_CHANNEL_USER` (1) — _exclusive_, ядро отдаёт контроль. Нужно `HCI_UP=false` сначала (через ioctl `HCIDEVDOWN`).
+`HCI_CHANNEL_USER` (1) — _exclusive_, ядро отдаёт контроль. Сначала адаптер надо опустить (ioctl `HCIDEVDOWN`), иначе `bind` вернёт `EBUSY`.
 
 ### 2. Filter
 
@@ -92,6 +92,8 @@ AD-format: `[len][type][data]` повторами.
 
 Реализуй декодер этих типов с печатью.
 
+На контроллере BT 5.x ядро само использует extended scan/advertising. Тогда legacy-команды `0x000b`/`0x000c` вернут `Command Disallowed (0x0c)`: смешивать наборы между reset'ами нельзя. Варианты: режим `HCI_CHANNEL_USER` с собственным `HCI_Reset` или команды `LE_Set_Extended_Scan_Parameters` (0x0041) и `LE_Set_Extended_Scan_Enable` (0x0042).
+
 ### 6. Команды `connect-le` и `disconnect`
 
 `LE_Create_Connection` (0x08|0x000d):
@@ -130,5 +132,5 @@ Event: `LE_Connection_Complete` (subevent 0x01) даёт `Connection_Handle`.
 ## Ресурсы
 
 - `bluez/tools/hcitool.c` — устаревший, но образцовый.
-- `bluez/tools/btmgmt.c` — современный аналог.
+- `bluez/client/mgmt.c` — команды `btmgmt`, современный аналог.
 - `linux/net/bluetooth/hci_sock.c` — kernel side socket.

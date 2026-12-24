@@ -33,7 +33,7 @@
 
 Это всё ещё bluetoothd? PipeWire? Kernel? Firmware?
 
-Метод эscalation:
+Метод исключения:
 - Останови `bluetoothd`, повтори чисто через mgmt. Если работает — bug в bluetoothd.
 - Останови PipeWire, повтори. Если работает — bug в PipeWire.
 - Замени контроллер, повтори. Если работает на другом — bug в firmware/quirks.
@@ -45,10 +45,10 @@ linux-bluetooth mailing list (lore.kernel.org)
 github.com BlueZ issues (если есть)
 freedesktop.org PipeWire issues
 ubuntu/fedora bugtrackers
-arch wiki / linuxbluez wiki
+arch wiki
 ```
 
-Часто кто-то уже описал. Иногда есть patch не slishком mainstream.
+Часто кто-то уже описал. Иногда есть patch, который ещё не принят в mainline.
 
 ### 5. Исправление
 
@@ -69,11 +69,11 @@ arch wiki / linuxbluez wiki
 **c) Patch в bluetoothd:**
 Иногда логика обработки device-quirk должна быть в bluetoothd. Fork BlueZ, patch, build, install.
 
-**d) HID-BPF (kernel 6.0+):**
+**d) HID-BPF (kernel 6.3+):**
 Для HID-only fix'ов:
 ```bash
-sudo modprobe hid-bpf
-# load твой BPF program который перехватывает HID-reports
+zgrep HID_BPF /proc/config.gz        # HID-BPF — опция ядра, а не модуль
+# загрузчик и готовые примеры: https://gitlab.freedesktop.org/libevdev/udev-hid-bpf
 ```
 
 **e) Firmware update:**
@@ -134,4 +134,4 @@ sudo modprobe hid-bpf
 - `Documentation/process/submitting-patches.rst`.
 - linux-bluetooth mailing list этикет.
 - BlueZ contribution guide.
-- LWN: «How to submit a kernel patch» — обзор процесса.
+- `Documentation/process/email-clients.rst`.

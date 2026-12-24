@@ -3,7 +3,7 @@
 ## Вопросы
 
 1. Почему пассивный sniffing не может расшифровать LE SC traffic?
-2. Какой sniffer стоит купить first — nRF52840 dongle или Ubertooth, и почему?
+2. Какой sniffer стоит купить первым — nRF52840 dongle, CC2652P (Sniffle) или Ubertooth, и почему?
 3. Что такое hop sequence в LE, и почему sniffer должен «следовать»?
 4. Когда MITM на BLE возможен и когда нет?
 5. Какое отличие Just Works pairing от Authenticated с точки зрения MITM?

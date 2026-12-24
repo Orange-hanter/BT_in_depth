@@ -42,7 +42,7 @@ sudo modprobe btusb
 dmesg | tail -50
 ```
 
-Увидишь все debug-сообщения. Включая HCI-команды между host и controller на init.
+Увидишь все debug-сообщения. Сами HCI-команды и события при init смотри в `btmon`.
 
 ## 5. /sys/class/bluetooth/
 
@@ -67,7 +67,7 @@ ls /sys/kernel/debug/bluetooth/hci0/
 sudo lsusb -v -s <bus>:<dev>
 ```
 
-Endpoint'ы и descriptors — увидишь bulk-endpoints для HCI events, ACL, SCO.
+Endpoint'ы и descriptors — увидишь interrupt endpoint для HCI events, пару bulk для ACL и isochronous для SCO. Команды идут через control endpoint.
 
 ## 8. Чтение vendor-helper модуля
 

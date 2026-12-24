@@ -10,7 +10,7 @@
 
 - BLE-MITM: Linux advertises с тем же service UUID, что и target, побеждает в race за phone connection.
 - Затем Linux подключается к настоящему target и проксирует.
-- Tools: `gattacker`, `btproxy`, `bleah`, или собственный на bleak + dbus-next.
+- Tools: `gattacker`, `btlejuice`, `bettercap` (модуль BLE), или собственный на bleak + dbus-next.
 
 ## Этапы
 
@@ -93,7 +93,7 @@ LE Secure Connections + Authenticated pair защищают от него. Just 
 
 - Phone подключился к твоему Linux вместо real device.
 - Real-time forwarding работает: операции phone'а вызывают реакцию device'а.
-- Залог traffic'а сохранён для дальнейшего анализа.
+- Лог трафика сохранён для дальнейшего анализа.
 
 ## Расширения
 
@@ -103,5 +103,4 @@ LE Secure Connections + Authenticated pair защищают от него. Just 
 ## Ресурсы
 
 - GATTacker code.
-- Andriy Suzuki, _Bluetooth Low Energy: man-in-the-middle_ talks.
-- Brad Antoniewicz, _Hacking BLE_.
+- BtleJuice: https://github.com/DigitalSecurity/btlejuice, btlejack: https://github.com/virtualabs/btlejack (оба давно не обновлялись).

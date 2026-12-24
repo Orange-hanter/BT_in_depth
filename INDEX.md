@@ -21,7 +21,7 @@
 | 14 | le-gatt               | [Свой GATT-сервер](05-le-gatt/project-14-gatt-server.md)                        | 10   | ★★★  |
 | 15 | hid                   | [Виртуальная клавиатура через uhid](06-hid/project-15-uhid-virtual.md)          | 6    | ★★   |
 | 16 | hid                   | [Отладка реальной BT-клавиатуры/мыши](06-hid/project-16-debug-hid-device.md)    | 6    | ★★   |
-| 17 | hid                   | [Linux как HID-хост для другого хоста](06-hid/project-17-emulate-host.md)       | 6    | ★★★  |
+| 17 | hid                   | [Linux как BT-клавиатура для другого хоста](06-hid/project-17-emulate-host.md)       | 6    | ★★★  |
 | 18 | audio                 | [A2DP стек: от sink до колонок](07-audio/project-18-a2dp-stack.md)              | 10   | ★★★  |
 | 19 | audio                 | [HFP: гарнитура в звонке](07-audio/project-19-hfp.md)                           | 8    | ★★★  |
 | 20 | audio                 | [LE Audio: BAP/PACS, LC3](07-audio/project-20-le-audio.md)                      | 10   | ★★★  |
@@ -29,7 +29,7 @@
 | 22 | drivers-firmware      | [Firmware load: вытащить blob, понять, заменить](08-drivers-firmware/project-22-firmware-load.md) | 8 | ★★★ |
 | 23 | drivers-firmware      | [Свой kernel-driver для BT-устройства](08-drivers-firmware/project-23-custom-driver.md) | 10 | ★★★ |
 | 24 | reverse-engineering   | [Пассивный sniffing с nRF52 / Ubertooth](09-reverse-engineering/project-24-passive-sniff.md) | 8 | ★★★ |
-| 25 | reverse-engineering   | [MITM через эмуляцию: BT-Friend / GATTacker](09-reverse-engineering/project-25-mitm-emulate.md) | 10 | ★★★ |
+| 25 | reverse-engineering   | [MITM через эмуляцию: GATTacker / свой прокси](09-reverse-engineering/project-25-mitm-emulate.md) | 10 | ★★★ |
 | 26 | reverse-engineering   | [Извлечение прошивки контроллера](09-reverse-engineering/project-26-firmware-extract.md) | 8 | ★★★ |
 | 27 | reverse-engineering   | [Reverse vendor-протокола приложения](09-reverse-engineering/project-27-vendor-protocol.md) | 8 | ★★★ |
 | 28 | capstone              | [Fix real device: kbd/mouse/headphones](10-capstone/project-28-fix-real-device.md) | 60+ | ★★★★ |

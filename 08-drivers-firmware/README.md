@@ -6,14 +6,13 @@
 
 - Изучить kernel BT drivers: `btusb`, `hci_uart` и вендорские helpers `btintel`, `btrtl`, `btbcm`, `btqca`, `btmtk`.
 - Понять как firmware-blob упакован и загружен.
-- Тypинг debug: `dyndbg`, `debugfs`, `dmesg`, `btmon` транспорта.
+- Инструменты отладки: `dyndbg`, `debugfs`, `dmesg`, `btmon` транспорта.
 - Quirks: специальные обходы для определённых USB-ID.
 - Написать минимальный driver для гипотетического / реального устройства.
 
 ## Чтение
 
 - ★ `linux/drivers/bluetooth/` — все drivers.
-- ★ `linux/Documentation/networking/bluetooth/` (если есть).
 - ★ `linux-firmware/` repo: https://git.kernel.org/pub/scm/linux/kernel/git/firmware/linux-firmware.git
 - Vendor docs: Intel, Realtek, Broadcom — release notes к firmware update.
 

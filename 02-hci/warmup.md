@@ -33,11 +33,13 @@ less net/bluetooth/hci_event.c | head -100
 
 Особенно: `struct hci_command_hdr`, `struct hci_event_hdr`, `struct hci_acl_hdr`.
 
-## 3. UAPI для user-space
+## 3. Заголовки для user-space
+
+В UAPI ядра заголовков Bluetooth нет, userspace берёт их из `libbluetooth-dev`:
 
 ```bash
-less include/uapi/linux/hci.h     # копия для userspace
-less include/uapi/linux/bluetooth.h
+less /usr/include/bluetooth/hci.h
+less /usr/include/bluetooth/bluetooth.h
 ```
 
 Здесь определены сокет-семейство `AF_BLUETOOTH`, BTPROTO_* константы.
@@ -51,6 +53,11 @@ import struct
 
 s = socket.socket(socket.AF_BLUETOOTH, socket.SOCK_RAW, socket.BTPROTO_HCI)
 s.bind((0,))                 # bind на hci0
+
+# По умолчанию фильтр сокета пуст и recv() не вернёт ничего.
+# struct hci_filter { u32 type_mask; u32 event_mask[2]; u16 opcode; }
+flt = struct.pack("<IIIHxx", 1 << 0x04, 0xFFFFFFFF, 0xFFFFFFFF, 0)  # все HCI events
+s.setsockopt(socket.SOL_HCI, socket.HCI_FILTER, flt)
 
 # Read_Local_Name (OGF=0x03, OCF=0x0014) = opcode 0x0c14
 cmd = bytes([0x01, 0x14, 0x0c, 0x00])
@@ -68,7 +75,7 @@ print(data.hex())
 sudo hciconfig hci0 -a
 sudo hciconfig hci0 features
 sudo hciconfig hci0 lm
-sudo hciconfig hci0 ver
+sudo hciconfig hci0 version
 ```
 
 Эти команды — обёртки над HCI commands. `hciconfig version` = `Read_Local_Version_Information`.
@@ -76,10 +83,12 @@ sudo hciconfig hci0 ver
 ## 6. `btmon` с timestamping
 
 ```bash
-sudo btmon -tT
+sudo btmon        # по умолчанию: секунды от начала записи
+sudo btmon -t     # время суток
+sudo btmon -T     # дата и время
 ```
 
-`T` показывает время с момента сессии. Полезно для debugging timing'а.
+Смещение от начала удобно для измерения задержек, абсолютное время — для сопоставления с `journalctl`.
 
 ## Готов?
 

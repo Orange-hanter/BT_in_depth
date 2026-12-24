@@ -7,7 +7,7 @@
 ## Что вы изучите
 
 - Формат firmware: Intel SFI/DDC, Realtek FW+config, Broadcom HCD, Qualcomm NVM+RAMPATCH.
-- Сигнатура и validation: ECDSA подпись firmware (Intel) — почему нельзя «просто patch».
+- Сигнатура и validation: подпись firmware (Intel: RSA, у новых чипов ECDSA) — почему нельзя «просто patch».
 - linux-firmware repo: как обновляется, кто maintains.
 - Vendor patch scripts для UART-BT (Cypress/Broadcom .hcd patches).
 
@@ -37,10 +37,11 @@ cp linux-firmware/intel/ibt-0040-0041.sfi /tmp/
 hexdump -C /tmp/ibt-0040-0041.sfi | head -50
 ```
 
-Для Intel SFI:
-- Magic «$SFI».
-- Header с version, hash, signature.
-- TLV-cекции: code, data, sig.
+Для Intel SFI (смещения — из `btintel_sfi_rsa_header_secure_send()` и `btintel.c`):
+- Сигнатуры-magic нет, файл начинается с CSS header, 128 байт; версия заголовка — LE32 по смещению 8 (0x00010000 = RSA).
+- RSA public key: 256 байт со смещения 128. Подпись: 256 байт со смещения 388.
+- С 644-го байта — payload; у новых чипов перед ним ещё ECDSA header, 320 байт.
+- Payload — последовательность HCI-команд.
 
 Для Realtek:
 ```bash
@@ -63,11 +64,18 @@ import struct
 with open("ibt-0040-0041.sfi", "rb") as f:
     data = f.read()
 
-# Header: 8 bytes "$SFI" + что-то
-print(data[:64].hex())
-# дальше TLV: type(1) + len(varint?) + value
-# точная структура — см. drivers/bluetooth/btintel.c:btintel_send_intel_reset (для Boot mode)
-# или drivers/bluetooth/btintel.c:btintel_load_image_set
+css, pkey, sign = data[:128], data[128:384], data[388:644]
+print("CSS header version: 0x%08x" % struct.unpack_from("<I", css, 8))
+
+# payload — это поток HCI-команд: opcode(2, LE) + plen(1) + params.
+# Драйвер склеивает их до длины, кратной 4, и шлёт через 0xFC09 (Secure Send).
+off = 644
+if struct.unpack_from("<I", data, off + 8)[0] == 0x00020000:   # за RSA header идёт ECDSA header
+    off += 320
+for _ in range(10):
+    opcode, plen = struct.unpack_from("<HB", data, off)
+    print(f"{off:6d} opcode=0x{opcode:04x} plen={plen}")
+    off += 3 + plen
 ```
 
 Сравни структуру с тем, что btintel.c посылает в controller.
@@ -82,7 +90,7 @@ grep -A 20 "btintel_setup_combined" ~/src/linux/drivers/bluetooth/btintel.c
 
 ### 6. Замена firmware
 
-⚠ ВНИМАНИЕ: Может «окирпичить» контроллер. Backup сначала.
+⚠ Firmware загружается в RAM и пропадает при снятии питания, но драйвер с чужим файлом не поднимет адаптер. Backup сначала.
 
 ```bash
 sudo cp /lib/firmware/intel/ibt-0040-0041.sfi /tmp/backup.sfi
@@ -112,7 +120,6 @@ Broadcom: https://github.com/winterheart/broadcom-bt-firmware (legacy).
 
 ## Расширения
 
-- Compile linux-firmware из исходников для своего чипа (если open-source).
 - Анализ изменений между двумя версиями firmware (binary diff).
 - Поищи vendor-specific HCI commands, которые firmware exposes в production (BLE Audio support, например, может быть «hidden behind» vendor command).
 
@@ -120,7 +127,7 @@ Broadcom: https://github.com/winterheart/broadcom-bt-firmware (legacy).
 
 - Не публикуй patched firmware: vendor-license может запрещать.
 - Не trust'и random firmware «с интернета».
-- Подпись Intel firmware = ECDSA-P384. Без приватного ключа Intel нельзя сделать собственный.
+- Intel подписывает firmware (RSA или ECDSA, смотря по поколению чипа). Без приватного ключа Intel нельзя сделать собственный.
 
 ## Ресурсы
 

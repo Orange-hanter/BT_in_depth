@@ -34,8 +34,8 @@
 | 06 HID                          | 18   | 128       |
 | 07 Audio                        | 28   | 156       |
 | 08 Drivers & Firmware           | 24   | 180       |
-| 09 Reverse Engineering          | 30   | 210       |
-| 10 Capstone                     | 60+  | 270+      |
+| 09 Reverse Engineering          | 34   | 214       |
+| 10 Capstone                     | 60+  | 274+      |
 
 ~7 месяцев при 10 ч/неделя, ~3 месяца full-time.
 
@@ -58,7 +58,7 @@
 ## Минимальный путь (3 недели)
 
 Если совсем мало времени и нужен «быстрый ремонт»:
-00 → 01 → 02 (только project «btmon decoder») → 03 (D-Bus tour) → 06 или 07 (по проблеме) → 10 fix-real-device.
+00 → 01 → 02 (только project-03, HCI sniffer) → 03 (D-Bus tour) → 06 или 07 (по проблеме) → 10 fix-real-device.
 
 ## Что НЕ входит
 

@@ -8,7 +8,7 @@
 - **Single-mode LE** — только LE (BLE-тэги, sensors).
 - **Host vs Controller** — host = «всё, что выше HCI» (стек, профили, приложения); controller = «чип с радио и low-level логикой». Граница — HCI.
 - **HCI (Host-Controller Interface)** — стандартный API между хостом и контроллером. _Не_ wire-protocol — это набор commands/events.
-- **Транспорт HCI** — физический канал: USB (`H4`/`H2` over USB), UART (`H4`/`H5`/`3-wire`), SDIO. На Linux у `btusb` транспорт — USB.
+- **Транспорт HCI** — физический канал: USB (`H2`), UART (`H4`, `BCSP`, `H5` = 3-wire), SDIO. На Linux у `btusb` транспорт — USB.
 - **Profile** — стандартизированный «как использовать» — GAP, GATT, HID, A2DP, HFP, BAP и т.д.
 
 ## Уровни стека
@@ -18,7 +18,7 @@
 - **L2CAP (Logical Link Control and Adaptation Protocol)** — транспорт пакетов (поверх ACL). Имеет channels (CID).
 - **ACL (Asynchronous Connection-Less)** — поток данных. Все данные приложений идут через ACL/L2CAP.
 - **SCO/eSCO (Synchronous Connection-Oriented)** — фиксированный slot голоса для HFP/HSP.
-- **ATT (Attribute Protocol)** — поверх L2CAP для LE. Простой read/write/notify.
+- **ATT (Attribute Protocol)** — поверх L2CAP: в LE на CID 0x0004, в BR/EDR на PSM 0x001F. Простой read/write/notify.
 - **GATT (Generic Attribute Profile)** — поверх ATT. Услуги (services), характеристики (characteristics), descriptors.
 - **GAP (Generic Access Profile)** — обнаружение, режимы (discoverable/connectable), security (LE Secure Connections).
 - **SDP (Service Discovery Protocol)** — поиск сервисов в BR/EDR (в LE заменён на GATT).
@@ -27,10 +27,10 @@
 ## Адреса
 
 - **BD_ADDR** — 48-битный MAC. В BR/EDR — публичный.
-- **Random address** — в LE может быть:
-  - **public** — global IEEE OUI.
+- **Public address** — постоянный, с IEEE OUI. Есть и в BR/EDR, и в LE.
+- **Random address** — только в LE:
   - **random static** — случайный, но фиксированный после reset.
-  - **random private resolvable (RPA)** — меняется каждые ~15 мин, можно reverse через IRK.
+  - **random private resolvable (RPA)** — меняется каждые ~15 мин, опознаётся по IRK.
   - **random private non-resolvable** — полностью анонимный.
 - **IRK (Identity Resolving Key)** — позволяет узнать «реальный» peer за RPA.
 
@@ -53,7 +53,7 @@
 
 - **Service** — группа характеристик (Heart Rate Service, Battery Service).
 - **Characteristic** — атрибут с value, properties (read/write/notify), descriptors.
-- **Descriptor** — мета о характеристике (CCC = Client Characteristic Configuration: «notifyME»).
+- **Descriptor** — мета о характеристике (CCC = Client Characteristic Configuration: включает notify/indicate).
 - **UUID** — 16-битный для standardized, 128-битный для custom.
 - **Handle** — числовой ID характеристики/дескриптора в таблице атрибутов.
 - **MTU** — максимальный размер ATT-пакета. Дефолт 23 байта, можно расширить до сотен.
@@ -64,7 +64,7 @@
 - **A2DP (Advanced Audio Distribution Profile)** — стерео-музыка sink/source. SBC обязательный, опц.: AAC, aptX, LDAC.
 - **AVRCP (Audio/Video Remote Control)** — pause/play/volume.
 - **HFP (Hands-Free Profile)** — звонки, mono-голос через SCO. CVSD или mSBC codec.
-- **HSP (Headset Profile)** — старший брат HFP, реже встречается.
+- **HSP (Headset Profile)** — предшественник HFP, встречается реже.
 - **HID (Human Interface Device Profile)** — клавиатуры/мыши.
 - **PAN, OPP, FTP, PBAP, MAP, SAP** — networking, file transfer, phonebook, messages, SIM access.
 
@@ -88,7 +88,8 @@
 - **AAC** — Apple/lossy. Распространён.
 - **aptX** (classic, HD, LL, Lossless, Adaptive) — Qualcomm. Часто проприетарный.
 - **LDAC** — Sony, hi-res.
-- **LC3, LC3plus** — LE Audio. Заменяет SBC/aptX в новом поколении.
+- **LC3** — обязательный codec LE Audio; в HFP 1.9 — режим super-wideband (LC3-SWB).
+- **LC3plus** — отдельный codec (ETSI), в LE Audio не входит.
 - **CVSD** — для SCO (HFP). 8 kHz.
 - **mSBC** — wideband для HFP (если поддержано).
 
@@ -98,7 +99,7 @@
 - **bluetoothd** — главный демон, экспонирует D-Bus API.
 - **hci_sock** — `AF_BLUETOOTH`/`BTPROTO_HCI` сокеты для raw HCI.
 - **mgmt** — `BTPROTO_HCI` со специальным channel: современный API ядра для команд хосту (вместо устаревшего hci_ioctl).
-- **btmon** — современный замёна `hcidump`. Парсит HCI и mgmt events.
+- **btmon** — современная замена `hcidump`. Парсит HCI и mgmt events.
 - **bluetoothctl** — интерактивный CLI поверх D-Bus.
 - **btmgmt** — CLI поверх mgmt сокета.
 - **rfkill** — управление радио (включить/выключить).

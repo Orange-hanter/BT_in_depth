@@ -2,7 +2,7 @@
 
 ## Цель
 
-Возьми BT-USB-донгл (особенно ноутбучный встроенный) или экзотическое BT-устройство, у которого _нет_ поддержки в Linux. Полностью реверс протокол инициализации, ну и напиши kernel-driver для него.
+Возьми BT-USB-донгл (особенно ноутбучный встроенный) или экзотическое BT-устройство, у которого _нет_ поддержки в Linux. Полностью реверс протокол инициализации и напиши kernel-driver для него.
 
 ## Что вы изучите
 
@@ -65,7 +65,7 @@ strings <driver.sys> | grep -iE 'firmware|bin|fw'
 
 ### 5. Skeleton kernel driver
 
-Базируйся на ближайшем существующем helper'е (btrtl, btintel). Скопируй файл с новой иконкой:
+Базируйся на ближайшем существующем helper'е (btrtl, btintel). Скопируй файл под новым именем:
 
 ```c
 // drivers/bluetooth/btnewchip.c
@@ -159,6 +159,5 @@ sudo insmod drivers/bluetooth/btusb.ko
 ## Ресурсы
 
 - Kernel `Documentation/process/submitting-patches.rst`.
-- `Documentation/admin-guide/devices.txt`.
 - Existing btintel/btrtl/btbcm как образец.
 - Linux Plumbers, ELC talks про BT drivers.

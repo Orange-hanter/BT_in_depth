@@ -6,15 +6,17 @@
 
 ```bash
 sudo btmon                                # online live
-sudo btmon -w session.snoop               # writing pcap-like (btsnoop format)
+sudo btmon -w session.snoop               # вывод на экран + запись в btsnoop
 sudo btmon -r session.snoop               # replay
 sudo btmon -i hci0                        # фильтр по контроллеру
-sudo btmon -t                             # абсолютные timestamps
-sudo btmon -T                             # tail-style timestamps
-sudo btmon -A                             # decode A2DP RTP payload
-sudo btmon -E ttyUSB0                     # transport-level (UART)
-sudo btmon -J intel,hci0                  # vendor decoder for Intel
-sudo btmon -d hcidump                     # use hcidump-compatible format
+sudo btmon -t                             # время суток вместо смещения от начала
+sudo btmon -T                             # дата и время
+sudo btmon -S                             # показывать SCO-трафик
+sudo btmon -A                             # показывать поток A2DP
+sudo btmon -I                             # показывать ISO-трафик (LE Audio)
+sudo btmon -M                             # mgmt-трафик
+sudo btmon -d /dev/ttyUSB0 -B 1000000     # читать monitor-протокол с TTY (Zephyr и т.п.)
+btmon -a session.snoop                    # статистика по записанному файлу
 ```
 
 ## Что показывает
@@ -23,8 +25,8 @@ sudo btmon -d hcidump                     # use hcidump-compatible format
 - Все HCI events (controller → host).
 - ACL data (с decode по протоколу: L2CAP, ATT, SMP, SDP, RFCOMM).
 - mgmt-events и -commands.
-- SCO data (audio).
-- New: ISO data (LE Audio).
+- SCO data (с `-S`).
+- ISO data, LE Audio (с `-I`).
 
 ## Чтение вывода
 
@@ -40,7 +42,7 @@ sudo btmon -d hcidump                     # use hcidump-compatible format
         Status: Success (0x00)
 ```
 
-`<` и `>` — направление. `<` host→controller, `>` controller→host. `! ` — vendor/special.
+`<` и `>` — направление. `<` host→controller, `>` controller→host. `=` — служебные записи (появление адаптера, версии), `@` — mgmt.
 
 `(0x08|0x000b)`: первая = OGF (Opcode Group Field), вторая = OCF (Opcode Command Field). Вместе формируют opcode.
 
@@ -70,7 +72,8 @@ sudo btmon -d hcidump                     # use hcidump-compatible format
   - `0x02` Advertising Report
   - `0x05` Long Term Key Request
   - `0x0a` Enhanced Connection Complete
-  - `0x0d` Channel Selection Algorithm
+  - `0x0d` Extended Advertising Report
+  - `0x14` Channel Selection Algorithm
 
 ## Полезные приёмы
 
@@ -96,9 +99,9 @@ btmon -r pair.snoop | less
 
 ```
 > ACL Data RX: ...
-      ATT: Read By Type Request (0x08)
+      ATT: Read By Group Type Request (0x10) len 6
         Handle range: 0x0001-0xffff
-        Attribute type: Primary Service (0x2800)
+        Attribute group type: Primary Service (0x2800)
 ```
 
 Можешь следить за GATT-discovery точно по справочнику.
@@ -109,39 +112,37 @@ btmon -r pair.snoop | less
 < HCI Command: Vendor (0x3f|0x0029) plen ...
 ```
 
-Без декодера — hex-dump. С `-J intel,hci0` — расшифрует Intel-vendor opcode.
+Декодер вендора `btmon` выбирает сам по manufacturer ID контроллера (в `monitor/` есть `intel.c`, `broadcom.c`, `msft.c`). Для старой записи без этой информации задай ID вручную: `btmon -V 2 -r file.snoop` (2 = Intel). Неизвестные команды выводятся как hex-dump.
 
 ### 4. Audio payload
 
-С флагом `-A` `btmon` декодирует A2DP RTP. Можно увидеть SBC/AAC frame'ы.
+С флагом `-A` `btmon` показывает поток A2DP: заголовки RTP и параметры SBC-кадров.
 
 ## btsnoop файл
 
-`-w` пишет в btsnoop-формате (Bluetooth standardized snoop). Совместим с:
+`-w` пишет в btsnoop с datalink-type 2001 (Linux Monitor): в поле flags лежат индекс адаптера и opcode записи, кроме HCI сохраняются mgmt и служебные события. Файл открывают:
 - Wireshark (открывает напрямую).
 - Самописными парсерами (проект 05 курса).
-- Android `btsnoop_hci.log`.
+
+Обратное тоже работает: `btmon -r` читает Android `btsnoop_hci.log` (datalink-type 1002).
 
 Формат: header «btsnoop\0» + 4-byte version + 4-byte datalink-type + записи. Каждая запись: 24-byte header + payload.
 
 ## Полезные one-liner'ы
 
 ```bash
-# что прислал контроллер за последние 5 сек
-sudo btmon -T 2>&1 | head -200
-
-# online + запись одновременно
-sudo btmon -w session.snoop --tee
+# записать ровно 5 секунд
+sudo timeout 5 btmon -w session.snoop
 
 # мониторинг конкретного устройства (по адресу — фильтр глазами)
 sudo btmon | grep -A 5 "AA:BB:CC:DD:EE:FF"
 
 # replay чужого btsnoop из Android
-sudo btmon -r ~/Downloads/btsnoop_hci.log
+btmon -r ~/Downloads/btsnoop_hci.log
 ```
 
 ## Когда btmon недостаточно
 
 - Нужен RF-уровень — не покажет, ему нужен external sniffer (Ubertooth, nRF Sniffer).
-- Encrypted ACL — если ключи не известны, payload зашифрован. (Wireshark может decrypt при наличии LTK.)
-- Пакеты до initial HCI Reset — не видны (btmon стартует после).
+- Нужно видеть, что реально ушло в эфир: шифрование, retransmission, hop sequence. Шифрует и расшифровывает контроллер, поэтому на HCI payload ACL всегда открытый — ключи для чтения `btmon`-лога не нужны.
+- Инициализация контроллера видна, только если `btmon` запущен до загрузки драйвера.

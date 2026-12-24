@@ -13,8 +13,8 @@
 
 ## Окружение
 
-- Заголовок `linux/include/uapi/linux/mgmt.h` (или скопируй структуры из `bluez/lib/mgmt.h`).
-- Документация: `bluez/doc/mgmt-api.txt`.
+- Структуры — из `bluez/lib/bluetooth/mgmt.h` (скопируй в проект: в UAPI ядра и в `libbluetooth-dev` этого заголовка нет).
+- Документация: `bluez/doc/mgmt-protocol.rst` (раньше — `doc/mgmt-api.txt`).
 
 ## Формат
 
@@ -68,7 +68,8 @@ Note: для mgmt-сокета нужен `CAP_NET_ADMIN`. Запускай `sud
 int mgmt_send(int s, uint16_t opcode, uint16_t index,
               const void *params, size_t plen)
 {
-    uint8_t buf[3 + 65535];
+    uint8_t buf[sizeof(struct mgmt_hdr) + 512];   // хватит для команд этого проекта
+    if (plen > 512) { errno = EMSGSIZE; return -1; }
     struct mgmt_hdr *h = (void *)buf;
     h->opcode = htobs(opcode);
     h->index  = htobs(index);
@@ -98,18 +99,25 @@ int mgmt_read(int s, void *buf, size_t cap)
 | 0x0009 | Set_Bondable                         |
 | 0x000a | Set_Link_Security                    |
 | 0x000b | Set_SSP                              |
-| 0x000d | Set_HS                               |
-| 0x000e | Set_LE                               |
-| 0x0010 | Set_Device_Class                     |
-| 0x0011 | Set_Local_Name                       |
-| 0x001b | Pair_Device                          |
-| 0x001c | Cancel_Pair_Device                   |
-| 0x001d | Unpair_Device                        |
-| 0x002a | Set_Privacy                          |
-| 0x0033 | Start_Service_Discovery              |
-| 0x0042 | Set_Phy_Configuration                |
+| 0x000d | Set_LE                               |
+| 0x000e | Set_Device_Class                     |
+| 0x000f | Set_Local_Name                       |
+| 0x0014 | Disconnect                           |
+| 0x0018 | Set_IO_Capability                    |
+| 0x0019 | Pair_Device                          |
+| 0x001a | Cancel_Pair_Device                   |
+| 0x001b | Unpair_Device                        |
+| 0x001c | User_Confirmation_Reply              |
+| 0x001e | User_Passkey_Reply                   |
+| 0x0023 | Start_Discovery                      |
+| 0x0024 | Stop_Discovery                       |
+| 0x002f | Set_Privacy                          |
+| 0x0033 | Add_Device                           |
+| 0x003a | Start_Service_Discovery              |
+| 0x003e | Add_Advertising                      |
+| 0x0045 | Set_PHY_Configuration                |
 
-Полный список — в `mgmt-api.txt`.
+Полный список — в `doc/mgmt-protocol.rst`, числа — в `lib/bluetooth/mgmt.h` (`MGMT_OP_*`).
 
 ### 4. Главные events
 
@@ -123,15 +131,23 @@ int mgmt_read(int s, void *buf, size_t cap)
 | 0x0006 | New_Settings                       |
 | 0x0007 | Class_Of_Device_Changed            |
 | 0x0008 | Local_Name_Changed                 |
-| 0x000c | Device_Found                       |
-| 0x000d | Discovering                        |
-| 0x000e | Device_Blocked                     |
-| 0x000f | Device_Unblocked                   |
-| 0x0010 | Device_Unpaired                    |
-| 0x0011 | Passkey_Notify                     |
-| 0x0012 | New_Identity_Resolving_Key         |
-| 0x0013 | New_Signature_Resolving_Key        |
-| 0x0017 | New_Long_Term_Key                  |
+| 0x0009 | New_Link_Key                       |
+| 0x000a | New_Long_Term_Key                  |
+| 0x000b | Device_Connected                   |
+| 0x000c | Device_Disconnected                |
+| 0x000d | Connect_Failed                     |
+| 0x000e | PIN_Code_Request                   |
+| 0x000f | User_Confirmation_Request          |
+| 0x0010 | User_Passkey_Request               |
+| 0x0011 | Authentication_Failed              |
+| 0x0012 | Device_Found                       |
+| 0x0013 | Discovering                        |
+| 0x0014 | Device_Blocked                     |
+| 0x0015 | Device_Unblocked                   |
+| 0x0016 | Device_Unpaired                    |
+| 0x0017 | Passkey_Notify                     |
+| 0x0018 | New_Identity_Resolving_Key         |
+| 0x0019 | New_Signature_Resolving_Key        |
 
 ### 5. Минимальная программа
 
@@ -153,14 +169,14 @@ int main(void)
 
     // Запусти LE discovery
     uint8_t addr_type_le = 0x06;   // bredr=0x01 | le_public=0x02 | le_random=0x04
-    mgmt_send(s, 0x0033, 0x0000, &addr_type_le, 1);
+    mgmt_send(s, 0x0023, 0x0000, &addr_type_le, 1);
 
     uint8_t buf[1024];
     for (;;) {
         ssize_t n = mgmt_read(s, buf, sizeof(buf));
-        if (n < 0) break;
+        if (n < 6) break;
         // парсь как struct mgmt_evt_hdr + params
-        printf("event: %02x%02x len=%zd\n", buf[0], buf[1], n);
+        printf("event: 0x%02x%02x len=%zd\n", buf[1], buf[0], n);   // little-endian
     }
     close(s);
     return 0;
@@ -177,7 +193,7 @@ struct mgmt_cp_pair_device {
 } __attribute__((packed));
 ```
 
-Опкод 0x001B. Event response — `Pair_Device` Command_Complete.
+Опкод 0x0019 (не перепутай с 0x001B — это `Unpair_Device`, он удалит bond). Ответ — `Command_Complete` для `Pair_Device`.
 
 ### 7. Сравнение с bluetoothctl
 
@@ -197,11 +213,11 @@ struct mgmt_cp_pair_device {
 
 - Реализуй маленькую event loop: послать команду, ждать соответствующий Command_Complete по opcode-matching.
 - Поддержи parsing `Device_Found` event с advertising data полностью.
-- Сделай мини-управляющий agent: при `Passkey_Notify` принять / отвергнуть через mgmt-команду `User_Confirmation_Reply` (0x001E) или `User_Passkey_Reply` (0x0020).
+- Сделай мини-управляющий agent: на `User_Confirmation_Request` и `User_Passkey_Request` отвечай через mgmt-команду `User_Confirmation_Reply` (0x001C) или `User_Passkey_Reply` (0x001E).
 
 ## Ресурсы
 
-- `bluez/doc/mgmt-api.txt` (полный справочник).
-- `bluez/lib/mgmt.h` — структуры.
+- `bluez/doc/mgmt-protocol.rst` (полный справочник).
+- `bluez/lib/bluetooth/mgmt.h` — структуры.
 - `bluez/src/adapter.c` — реальное использование.
 - `linux/net/bluetooth/mgmt.c` — kernel side.

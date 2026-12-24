@@ -30,47 +30,51 @@ Wireshark парсит:
 
 ```
 # только LE traffic
-bthci_evt.le_meta_subevent || bthci_cmd.ogf == 0x08
+bthci_evt.le_meta_subevent || bthci_cmd.opcode.ogf == 0x08
 
 # конкретный adapter
 bluetooth.src == aa:bb:cc:dd:ee:ff
 
 # pairing-related events
-bthci_evt.event == 0x08              # Encryption Change
+bthci_evt.code == 0x08              # Encryption Change
 btsmp                                  # SMP traffic
 
 # GATT operations
 btatt.opcode == 0x0a                   # Read Request
 btatt.opcode == 0x12                   # Write Request
-btatt.opcode == 0x1d                   # Handle Value Notification
+btatt.opcode == 0x1b                   # Handle Value Notification
+btatt.opcode == 0x1d                   # Handle Value Indication
 btatt                                  # любой ATT
 
 # scan / advertising
 bthci_evt.le_meta_subevent == 0x02     # advertising reports
 bthci_cmd.opcode == 0x200b             # LE_Set_Scan_Parameters
 
-# конкретное устройство
-btle.master_bd_addr == aa:bb:cc:dd:ee:ff || btle.slave_bd_addr == aa:bb:cc:dd:ee:ff
+# конкретное устройство в захвате из эфира (в Wireshark до 4.x: master/slave)
+btle.central_bd_addr == aa:bb:cc:dd:ee:ff || btle.peripheral_bd_addr == aa:bb:cc:dd:ee:ff
 ```
 
 ## Decryption LE-трафика
 
-Если есть LTK (из bonding, или sniffed first connection):
-- Edit → Preferences → Protocols → BT SMP → «Encryption Key List».
-- Введи master/slave BD_ADDR + LTK + EDIV + Rand.
-- Wireshark расшифрует зашифрованные ACL пакеты.
+Различай два вида захвата:
 
-Для пассивного sniffer'а (nRF, Ubertooth) decryption обычно невозможен без compromised pairing.
+- **btsnoop с хоста** (`btmon`, Android). Шифрование делает контроллер, на HCI трафик открытый. Расшифровывать нечего.
+- **Эфир** (nRF Sniffer, Sniffle, Ubertooth). После `LL_START_ENC_REQ` payload зашифрован AES-CCM. Чтобы его прочитать, нужен LTK _и_ записанный старт шифрования: из `LL_ENC_REQ`/`LL_ENC_RSP` берутся SKD и IV, из них и LTK выводится session key.
+
+В самом Wireshark поля для LTK нет. Рабочие способы:
+
+- nRF Sniffer: LTK вводится в панели инструментов плагина до установки соединения, расшифровывает прошивка sniffer'а.
+- [crackle](https://github.com/mikeryan/crackle) по готовому pcap: `crackle -i in.pcap -o out.pcap -l <LTK>`. Для LE Legacy с Just Works или Passkey crackle подбирает TK сам, если записан pairing. Для LE Secure Connections подбор невозможен (ECDH).
 
 ## Statistics
 
-`Statistics → Bluetooth → Devices` — все BD_ADDR, что встречались в файле, с counter'ами.
+`Wireless → Bluetooth Devices` — все BD_ADDR, что встречались в файле, с counter'ами.
 
-`Statistics → Bluetooth → ATT Server Attributes` — таблица атрибутов GATT.
+`Wireless → Bluetooth ATT Server Attributes` — таблица атрибутов GATT.
 
 ## I/O Graph
 
-`Statistics → I/O Graph` — графики количества пакетов/времени. Полезно для оценки роста connection interval.
+`Statistics → I/O Graph` — графики количества пакетов/времени. Помогает увидеть паузы и всплески трафика.
 
 ## Trace-recipes
 
@@ -84,7 +88,7 @@ btle.master_bd_addr == aa:bb:cc:dd:ee:ff || btle.slave_bd_addr == aa:bb:cc:dd:ee
    - SMP Pairing Random — exchange.
    - SMP Pairing Public Key (если LE SC).
    - SMP Pairing DHKey Check.
-3. Сравни IO capabilities со спекой 3.5.2, чтобы понять, какой метод pairing выбран.
+3. Сравни IO capabilities со спекой (Vol 3 Part H, 2.3.5.1), чтобы понять, какой метод pairing выбран.
 
 ### Анализ scan-discovery
 
@@ -95,8 +99,8 @@ btle.master_bd_addr == aa:bb:cc:dd:ee:ff || btle.slave_bd_addr == aa:bb:cc:dd:ee
 ### Анализ A2DP качества
 
 1. Filter `btavdtp`.
-2. Найди `AVDTP Configure Capabilities` — какой codec и параметры.
-3. Find `btavdtp.signaling.signal_id == 0x06` — Start Stream.
+2. Найди `Set Configuration` (`btavdtp.signal_id == 0x03`) — какой codec и параметры.
+3. Найди Start (`btavdtp.signal_id == 0x07`).
 4. Стрим аудио — в L2CAP-канал.
 
 ## Сравнение с btmon
@@ -106,8 +110,8 @@ btle.master_bd_addr == aa:bb:cc:dd:ee:ff || btle.slave_bd_addr == aa:bb:cc:dd:ee
 | Realtime debug «прямо сейчас»       | btmon              |
 | Глубокий postmortem-анализ          | Wireshark          |
 | Фильтрация по сложным условиям      | Wireshark          |
-| Vendor-specific decoding            | btmon (с `-J`)     |
-| Decryption LE                       | Wireshark          |
+| Vendor-specific decoding            | btmon              |
+| Захват из эфира (LL)                | Wireshark          |
 | Скриптовая обработка                | свой парсер btsnoop|
 | Share с командой                    | btsnoop + Wireshark|
 
@@ -122,6 +126,6 @@ sudo tshark -r session.snoop -Y "btsmp"
 
 ## Полезно знать
 
-- Wireshark _не_ сможет показать RF-уровень (channel hopping, PHY). Для этого нужен external sniffer + специальный capture format.
-- HCI-уровень в btsnoop — это «гидро-уровень»: видно команды, но не RF-эфир.
+- Из btsnoop нельзя узнать RF-уровень (channel hopping, PHY). Для этого нужен внешний sniffer, его pcap Wireshark открывает.
+- HCI-уровень в btsnoop — видны команды, события и данные между хостом и контроллером, но не эфир.
 - Capture file (.snoop, .btsnoop, .pcap) — общий формат, переносится между tools.

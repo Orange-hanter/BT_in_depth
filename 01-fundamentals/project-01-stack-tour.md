@@ -15,7 +15,7 @@
 
 ### 1. Картирование уровней
 
-Создай `stack-map.md` со следующей таблицей. Заполни её сам, опираясь на спеку и `linux/Documentation/bluetooth/`:
+Создай `stack-map.md` со следующей таблицей. Заполни её сам, опираясь на спеку и исходники `linux/net/bluetooth/`:
 
 ```
 | Уровень    | Где живёт                  | Главные ответственности      | Linux-компонент |
@@ -27,13 +27,13 @@
 | HCI        | граница host-controller    | commands/events ABI          | hci_*           |
 | ACL/SCO/ISO| HCI transport             | data flows                   | hci_core.c      |
 | L2CAP      | kernel                     | channels, fragmentation      | l2cap_core.c    |
-| ATT        | kernel + userland          | attribute read/write         | gatt.c (BlueZ)  |
+| ATT        | userland (bluetoothd)      | attribute read/write         | src/shared/att.c |
 | GATT       | userland (bluetoothd)      | service/characteristic       | bluetoothd      |
 | SDP        | userland (bluetoothd)      | service discovery (BR/EDR)   | bluetoothd      |
 | SMP        | kernel                     | LE pairing                   | smp.c           |
 | profile A2DP| userland (bluetoothd, PW) | audio transport over L2CAP   | profiles/audio  |
 | profile HFP | userland (bluetoothd, PW)  | voice channel                | profiles/audio  |
-| profile HID | kernel hidp + userland     | HID over BT                  | net/bluetooth/hidp |
+| profile HID | userland (uhid) или kernel hidp | HID over BT             | profiles/input  |
 | applications| your app                  | UI, business logic           | your code       |
 ```
 
@@ -43,8 +43,8 @@
 
 1. CLI шлёт `Device1.Connect()` на D-Bus.
 2. `bluetoothd` решает, какой профиль подключать (auto). Скажем, A2DP.
-3. `bluetoothd` шлёт HCI Command `Create_Connection` (BR/EDR) или `LE_Create_Connection` (LE) через mgmt-сокет в ядро.
-4. Ядро шлёт HCI command в controller через `btusb`.
+3. `bluetoothd` открывает L2CAP-сокет к устройству (`connect()`; для SDP — PSM 0x0001). Отдельной mgmt-команды «connect» нет.
+4. Ядро видит, что ACL-линка нет, и шлёт в controller `Create_Connection` (BR/EDR) или `LE_Create_Connection` (LE) через `btusb`.
 5. Controller выполняет page (BR/EDR) или connect (LE).
 6. На завершении controller шлёт `Connection_Complete` event.
 7. Ядро посылает соответствующий mgmt-event в bluetoothd.
@@ -61,7 +61,7 @@
 
 1. Клавиатура отправляет HID Report через свой L2CAP/HID Interrupt-канал (BR/EDR) или GATT HID Service notification (LE / HOGP).
 2. Controller получает ACL, прокидывает в host через HCI.
-3. Kernel `hidp` (BR/EDR) или generic GATT handler (LE) парсит HID report.
+3. `bluetoothd` передаёт report в ядро через `/dev/uhid`: для LE — всегда, для BR/EDR — при `UserspaceHID=true` (по умолчанию в свежих BlueZ), иначе BR/EDR обслуживает kernel `hidp`.
 4. Report декодируется через HID report descriptor (полученный ранее во время `connect`).
 5. События в `input subsystem` (`/dev/input/eventN`).
 6. `libinput` / X / Wayland подбирает.
@@ -101,6 +101,5 @@ modinfo cmtp
 ## Ресурсы
 
 - Core Spec Vol 1 Part A.
-- `Documentation/bluetooth/` в kernel sources.
 - BlueZ `doc/`.
 - Презентации Marcel Holtmann «BlueZ Architecture».

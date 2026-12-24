@@ -43,10 +43,13 @@ static int fake_send(struct hci_dev *hdev, struct sk_buff *skb)
     // host шлёт нам HCI command — мы должны "ответить" event'ом.
     // Если это HCI_Reset (0x0c03) — пошлём Command Complete OK.
     if (hci_skb_pkt_type(skb) == HCI_COMMAND_PKT) {
-        u16 opcode = get_unaligned_le16(skb->data);
+        struct hci_command_hdr *hdr = (void *)skb->data;
+        u16 opcode = le16_to_cpu(hdr->opcode);
         if (opcode == 0x0c03) {
-            struct sk_buff *resp = bt_skb_alloc(7, GFP_KERNEL);
-            u8 *p = skb_put(resp, 7);
+            struct sk_buff *resp = bt_skb_alloc(6, GFP_KERNEL);
+            u8 *p;
+            if (!resp) return -ENOMEM;   // skb освободит hci_core
+            p = skb_put(resp, 6);
             p[0] = 0x0e;       // Command Complete event
             p[1] = 0x04;       // plen
             p[2] = 0x01;       // ncmd
@@ -96,8 +99,8 @@ MODULE_DESCRIPTION("Fake HCI controller");
 ```Makefile
 obj-m += fake-bt.o
 KDIR := /lib/modules/$(shell uname -r)/build
-all:    ; $(MAKE) -C $(KDIR) M=$(PWD) modules
-clean:  ; $(MAKE) -C $(KDIR) M=$(PWD) clean
+all:    ; $(MAKE) -C $(KDIR) M=$(CURDIR) modules
+clean:  ; $(MAKE) -C $(KDIR) M=$(CURDIR) clean
 ```
 
 ```bash
@@ -118,7 +121,7 @@ btmgmt -i N info
 
 ### 4. Реализуй больше команд
 
-Поддержи `Read_Local_Version`, `Read_BD_ADDR`, `Read_Local_Supported_Commands`. Без них стек не сможет полноценно инициализироваться.
+Поддержи `Read_Local_Version`, `Read_BD_ADDR`, `Read_Local_Supported_Commands`. Без них `hciconfig hciN up` завершится таймаутом: ядро ждёт ответ на каждую команду init.
 
 ### 5. Bonus: имитируй LE-advertising
 
@@ -127,20 +130,24 @@ btmgmt -i N info
 Используй `delayed_work` или `timer`:
 
 ```c
-struct delayed_work adv_work;
+static void adv_work_fn(struct work_struct *w);
+static DECLARE_DELAYED_WORK(adv_work, adv_work_fn);
+
 static void adv_work_fn(struct work_struct *w) {
     // build LE_Meta + LE_Advertising_Report event skb
     // hci_recv_frame
     schedule_delayed_work(&adv_work, msecs_to_jiffies(200));
 }
+// в fake_exit() до hci_unregister_dev(): cancel_delayed_work_sync(&adv_work);
 ```
 
 ### 6. Проверь, что bluetoothctl видит
 
 ```bash
 bluetoothctl
-> select hciN  # твой fake
-> scan le on
+> list
+> select <BD_ADDR твоего fake>
+> scan le
 # должен показать "fake" device
 ```
 
@@ -165,4 +172,4 @@ bluetoothctl
 
 ## Применение
 
-`hci_vhci` (vendor-supplied virtual driver) — основа `bluetoothctl` testing framework и emulator. Понимая твой own — можешь модифицировать `hci_vhci` или писать свои emulators для CI.
+`hci_vhci` (виртуальный драйвер из дерева ядра, `/dev/vhci`) — основа `bluetoothctl` testing framework и emulator. Понимая твой own — можешь модифицировать `hci_vhci` или писать свои emulators для CI.

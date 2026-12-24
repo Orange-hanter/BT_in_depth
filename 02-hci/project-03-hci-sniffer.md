@@ -80,7 +80,8 @@ def decode_event(buf: bytes):
     elif code == 0x0e:  # Command_Complete
         out["ncmd"] = params[0]
         out["opcode"] = params[1] | (params[2] << 8)
-        out["status"] = params[3]
+        if plen > 3:  # у NOP (opcode 0x0000) return parameters нет
+            out["status"] = params[3]
     return out
 ```
 
@@ -95,6 +96,8 @@ def decode_acl(buf: bytes):
     bc = (handle_flags >> 14) & 0x3
     dlen = buf[3] | (buf[4] << 8)
     payload = buf[5:5+dlen]
+    if pb == 0b01:  # продолжение: L2CAP-заголовка нет, нужна сборка (project-05)
+        return {"type": "acl", "handle": handle, "pb": pb, "fragment": payload.hex()}
     # L2CAP внутри
     l2_len = payload[0] | (payload[1] << 8)
     cid = payload[2] | (payload[3] << 8)
@@ -141,7 +144,7 @@ def decode_att(payload: bytes):
 
 ### 5. Integration с btsnoop файлом
 
-Используй `templates/btsnoop-parser.py` как стартер. Замени `print` на твой `decode_*`-pipeline.
+Используй `templates/btsnoop-parser.py` как стартер. Замени `print` на твой `decode_*`-pipeline. `decode_*` выше ждут H4-байт в начале, а в записи `btmon -w` его нет: тип пакета бери из opcode записи.
 
 ### 6. Тестовые данные
 

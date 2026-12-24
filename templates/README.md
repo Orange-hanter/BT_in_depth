@@ -17,9 +17,9 @@
 ## Использование
 
 ```bash
-cp ~/.../templates/hci-raw.c mylab/hci.c
-cp ~/.../templates/Makefile  mylab/
-cd mylab && make
+# из корня курса
+mkdir -p ~/lab/bt/hci && cp templates/hci-raw.c templates/Makefile ~/lab/bt/hci/
+cd ~/lab/bt/hci && make hci-raw
 ```
 
 ## Зависимости
@@ -29,5 +29,6 @@ cd mylab && make
 sudo apt install libbluetooth-dev bluez
 
 # для Python
-pip install dbus-next bleak     # bleak — кросс-платформенный alt
+python3 -m venv ~/lab/bt/.venv && . ~/lab/bt/.venv/bin/activate
+pip install dbus-next bleak     # bleak — кросс-платформенный клиент
 ```

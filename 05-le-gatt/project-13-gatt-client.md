@@ -67,13 +67,12 @@ async def gatt_explore(bus, dev_path):
                 print(f"  {k} = {v.value}")
 ```
 
-Найди character'у с notify, subscribe через `StartNotify()`, читай PropertiesChanged для свойства `Value`.
+Найди характеристику с notify, subscribe через `StartNotify()`, читай PropertiesChanged для свойства `Value`.
 
 ### 3. Низкий — raw L2CAP + ATT
 
-L2CAP уже умеешь (модуль 04). Открой LE L2CAP с CID 0x0004 (ATT fixed CID — кстати, в BlueZ можно открыть его через `BTPROTO_L2CAP` с `cid=ATT_CID`, или через newer `att` socket).
+L2CAP уже умеешь (модуль 04). Открой LE L2CAP с CID 0x0004 (ATT fixed CID): тот же `BTPROTO_L2CAP`-сокет, но вместо PSM задаётся `l2_cid`. Останови `bluetoothd`, иначе ATT-канал этого устройства займёт он.
 
-Современный путь:
 ```c
 // На LE-соединении:
 int s = socket(AF_BLUETOOTH, SOCK_SEQPACKET, BTPROTO_L2CAP);
@@ -91,10 +90,10 @@ connect(s, ...);
 
 Шлёшь ATT-PDU:
 - `[02 MTU_lo MTU_hi]` = Exchange MTU Request (op 0x02).
-- `[10 0001 ffff 00 28]` = Read By Group Type, start_handle=0x0001, end_handle=0xFFFF, type=0x2800 (Primary Service).
+- `[10 01 00 ff ff 00 28]` (все поля little-endian) = Read By Group Type, start_handle=0x0001, end_handle=0xFFFF, type=0x2800 (Primary Service).
 
 Парсь Read_By_Group_Type_Response — список услуг.
-Дальше для каждой — `Find_Information` (0x04) для characteristics.
+Дальше для каждой — `Read_By_Type` (0x08, type=0x2803) для characteristics и `Find_Information` (0x04) для descriptors.
 
 ### 4. Сравнение слоёв
 
@@ -127,5 +126,5 @@ connect(s, ...);
 - Core Spec Vol 3 Part F (ATT) — обязательно.
 - Core Spec Vol 3 Part G (GATT).
 - bleak docs.
-- BlueZ `doc/gatt-api.*`.
+- BlueZ `doc/org.bluez.GattCharacteristic.rst`, `doc/btmon-gatt.rst`.
 - `bluez/src/shared/gatt-*.c` — образцовая реализация.

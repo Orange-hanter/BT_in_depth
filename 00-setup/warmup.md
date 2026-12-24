@@ -77,7 +77,8 @@ pkg-config --modversion dbus-1
 Для Python:
 
 ```bash
-pip install --user dbus-next bleak pydbus
+python3 -m venv ~/lab/bt/.venv && . ~/lab/bt/.venv/bin/activate
+pip install dbus-next bleak
 ```
 
 ## 7. Tools для будущего

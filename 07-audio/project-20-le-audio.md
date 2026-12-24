@@ -28,9 +28,9 @@
 ### 1. Проверка способности
 
 ```bash
-btmgmt -i 0 commands | grep -i iso
-btmgmt info
-# смотри Supported LE Features — должны быть Isochronous Broadcaster/Receiver
+sudo btmgmt -i 0 info
+# в supported settings ищи cis-central, cis-peripheral, iso-broadcaster, sync-receiver
+sudo btmgmt -i 0 expinfo      # на старых ядрах ISO-сокет — экспериментальная фича
 ```
 
 Без ISO support — не получится. Замени контроллер или подожди update firmware.
@@ -43,8 +43,8 @@ btmgmt info
 [General]
 Experimental = true
 
-[LE]
-EnableAdvMonInterleaveScan = 1
+# UUID экспериментальной фичи ядра «ISO socket»
+KernelExperimental = 6fbaf188-05e0-496a-9885-d6ddfdb4e03e
 ```
 
 Restart `bluetoothd`.
@@ -54,11 +54,13 @@ Restart `bluetoothd`.
 Подключись к LE Audio наушникам:
 
 ```bash
-bluetoothctl scan le on
+bluetoothctl
+> scan le
 # найди наушники
-bluetoothctl pair AA:..
-bluetoothctl connect AA:..
-bluetoothctl menu gatt
+> scan off
+> pair AA:..
+> connect AA:..
+> menu gatt
 > list-attributes
 # найди PACS = 0x1850, ASCS = 0x184E
 > select-attribute /org/bluez/.../service_pacs/char_sink_pac
@@ -71,8 +73,8 @@ bluetoothctl menu gatt
 
 ```bash
 pactl list cards | grep -A 30 bluez_card.AA_BB_..
-# Профили: bap-source-..., bap-sink-...
-pactl set-card-profile bluez_card.AA_BB_.. bap-sink-...
+# Профили: bap-sink, bap-source, bap-duplex (возможен суффикс с codec)
+pactl set-card-profile bluez_card.AA_BB_.. bap-sink
 ```
 
 Запусти аудио (Spotify, audio file). Должно играть через LC3.
@@ -80,7 +82,7 @@ pactl set-card-profile bluez_card.AA_BB_.. bap-sink-...
 ### 5. ISO data в btmon
 
 ```bash
-sudo btmon -t -w leaudio.snoop
+sudo btmon -I -w leaudio.snoop
 # во время play
 sudo kill ...
 ```
@@ -90,14 +92,16 @@ sudo kill ...
 - `LE CIS Established`.
 - ISO data packets (тип 0x05 в H4).
 
-В Wireshark можно сразу видеть LC3-encoded frames.
+LC3-кадры на экран выводит `btmon -I`, в файл они пишутся всегда.
 
 ### 6. Broadcast (Auracast)
 
 ```bash
-# твой Linux как broadcast source:
-btmgmt -i 0 add-broadcast-source <params>
-# или через D-Bus org.bluez.MediaTransport1.Acquire с BAP-broadcaster profile
+# твой Linux как broadcast source — через endpoint'ы и транспорты bluetoothctl:
+bluetoothctl
+> menu endpoint
+> help
+# пошаговый сценарий: bluez/doc/functional-bap.rst, bluez/doc/bluetoothctl-endpoint.rst
 ```
 
 Любое LE Audio устройство в пределах слышимости может подписаться.
@@ -113,7 +117,7 @@ LC3 умеет:
 
 ### 8. Сравни с A2DP
 
-Тот же треанспорт, но через LE:
+Та же задача, но через LE и ISO-каналы:
 - Энергоэффективность.
 - Multi-stream (left/right разные ISO streams).
 - Latency значительно ниже (10–20 мс vs 100–300 для A2DP).
@@ -138,5 +142,5 @@ LC3 умеет:
 - PACS spec.
 - ASCS spec.
 - BlueZ `profiles/audio/bap.c` и `media.c`.
-- PipeWire wiki, секция «LE Audio».
-- LWN: «Bluetooth Low Energy Audio in Linux».
+- BlueZ `doc/btmon-le-audio.rst`, `doc/iso-protocol.rst`.
+- WirePlumber, настройка Bluetooth: https://pipewire.pages.freedesktop.org/wireplumber/daemon/configuration/bluetooth.html

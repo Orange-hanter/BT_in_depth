@@ -6,7 +6,7 @@
 
 ## Что вы изучите
 
-- LE радио на уровне канала: 37 advertising channels + 37 data channels, frequency hopping.
+- LE радио на уровне канала: 3 advertising-канала (37, 38, 39) + 37 data-каналов (0–36), frequency hopping.
 - Захват advertisement: легко (только 3 канала).
 - Захват connection: сложнее — нужно вычислить hop pattern.
 - Encrypted vs plain: pre-shared LTK или MITM на pair.
@@ -16,7 +16,7 @@
 
 ### 1. Подготовить sniffer
 
-Я предполагаю nRF52840 Dongle с Sniffle firmware (или Nordic nRF Sniffer):
+Два варианта: nRF52840 Dongle с Nordic nRF Sniffer (захват идёт из Wireshark, через extcap) или донгл на TI CC2652P/CC1352 с Sniffle. Дальше — команды для Sniffle:
 
 ```bash
 git clone https://github.com/nccgroup/Sniffle
@@ -48,13 +48,13 @@ tshark -r /tmp/adv.pcap -Y "btle.advertising_header.pdu_type"
 ./sniff_receiver.py -m AA:BB:CC:DD:EE:FF -o /tmp/conn.pcap
 ```
 
-`-m` filter по master address, sniffer следует за initiator'ом.
+`-m` — адрес advertiser'а (peripheral). Sniffer дождётся `CONNECT_IND` к нему и пойдёт за соединением. Если адрес меняется (RPA), вместо `-m` задай IRK через `-i`.
 
 Захват ATT-трафика на data channels — увидишь reads/writes/notifications.
 
-### 4. Anaлиз в Wireshark
+### 4. Анализ в Wireshark
 
-`Statistics → Bluetooth → ATT Server Attributes` — таблица handles/UUIDs/values.
+`Wireless → Bluetooth ATT Server Attributes` — таблица handles/UUIDs/values.
 
 ### 5. Decryption
 
@@ -62,10 +62,10 @@ tshark -r /tmp/adv.pcap -Y "btle.advertising_header.pdu_type"
 
 Опции:
 - **Записать сам pairing** — если sniffer был активен с момента первого pair (LE Legacy), можно вычислить TK/STK/LTK. В LE Secure Connections — нельзя (ECDH защищает).
-- **Известный LTK** — если паринг был ранее и ты вытащил LTK из `/var/lib/bluetooth/`, в Wireshark можно ввести и расшифровать.
+- **Известный LTK** — LTK лежит на Linux-хосте в `/var/lib/bluetooth/<adapter>/<device>/info`. Запиши начало зашифрованного соединения (нужны `LL_ENC_REQ`/`LL_ENC_RSP`) и расшифруй: `crackle -i conn.pcap -o plain.pcap -l <LTK>`.
 - **Нет ничего** — encrypted данные останутся непрозрачными.
 
-В Wireshark: Edit → Preferences → Protocols → BT SMP → «Encryption Key List».
+В nRF Sniffer LTK вводится в панели плагина до соединения. Подробнее — [cheatsheets/wireshark-bt.md](../cheatsheets/wireshark-bt.md).
 
 ### 6. Эксперимент
 
@@ -107,7 +107,7 @@ tshark -r /tmp/adv.pcap -Y "btle.advertising_header.pdu_type"
 ## Критерии успеха
 
 - Захвачен и проанализирован полный pairing trail хотя бы одного своего устройства.
-- Decrypted в Wireshark с известным LTK.
+- Захват расшифрован с известным LTK и открыт в Wireshark.
 - Документирован вендорский protocol для одного устройства.
 
 ## Расширения

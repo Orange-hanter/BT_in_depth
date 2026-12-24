@@ -1,8 +1,8 @@
 # Модуль 06 — HID over Bluetooth
 
 Bluetooth HID — это _два_ профиля:
-- **HID Profile (BR/EDR)** — на L2CAP PSM 0x0011 (control) и 0x0013 (interrupt). Через kernel-module `hidp`.
-- **HOGP (HID Over GATT Profile, LE)** — стандартный GATT service 0x1812. Через generic GATT.
+- **HID Profile (BR/EDR)** — на L2CAP PSM 0x0011 (control) и 0x0013 (interrupt). Через `uhid` (`UserspaceHID=true` в `/etc/bluetooth/input.conf`, по умолчанию в свежих BlueZ) или через kernel-module `hidp`.
+- **HOGP (HID Over GATT Profile, LE)** — стандартный GATT service 0x1812. Через `uhid`, плагин `profiles/input/hog.c`.
 
 Этот модуль учит debug'ить отвалившиеся клавиатуры/мыши и понимать HID descriptors.
 
@@ -36,7 +36,7 @@ Bluetooth HID — это _два_ профиля:
 | -- | ------------------------------------------------- | ----------------------------------- |
 | 15 | [project-15-uhid-virtual.md](project-15-uhid-virtual.md) | Виртуальная клавиатура через uhid|
 | 16 | [project-16-debug-hid-device.md](project-16-debug-hid-device.md) | Отладка реальной BT-клавиатуры/мыши|
-| 17 | [project-17-emulate-host.md](project-17-emulate-host.md) | Linux как BT-HID host для второго хоста|
+| 17 | [project-17-emulate-host.md](project-17-emulate-host.md) | Linux как BT-клавиатура для другого хоста|
 
 ## Критерий
 

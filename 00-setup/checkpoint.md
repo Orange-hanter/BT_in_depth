@@ -5,7 +5,7 @@
 - [ ] `hciconfig -a` показывает `UP RUNNING`.
 - [ ] `btmon` живёт в фоне, файлы btsnoop пишутся.
 - [ ] Pair хотя бы одно устройство.
-- [ ] Knowmu вендор/чипсет своего контроллера (Intel/Realtek/Broadcom/QCA/MTK).
+- [ ] Знаю вендор и чипсет своего контроллера (Intel/Realtek/Broadcom/QCA/MTK).
 - [ ] BlueZ и kernel sources склонированы.
 - [ ] PipeWire запущен, видит BT-аудио-устройство как card.
 - [ ] Wireshark открывает live `bluetooth-monitor`.

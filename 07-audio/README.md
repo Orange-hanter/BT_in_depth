@@ -9,8 +9,8 @@
 - AVRCP: media control.
 - HFP/HSP: voice channel, AT-commands, SCO/eSCO.
 - LE Audio: BAP, PACS, ASCS. LC3 codec. ISO data.
-- PipeWire BT module: где конфигурируется, как добавить codec.
-- Codec-плагины BlueZ: `libldac`, `libfreeaptx`.
+- PipeWire SPA-плагин `bluez5`: где конфигурируется, как добавить codec.
+- Codec-плагины PipeWire и библиотеки под ними: `libldac`, `libfreeaptx`.
 
 ## Чтение
 
@@ -19,7 +19,7 @@
 - ★ AVRCP 1.6.
 - ★ HFP 1.8.
 - ★ BAP, PACS, ASCS specs (для LE Audio).
-- ★ PipeWire docs: https://docs.pipewire.org/page_module_bluez5.html
+- ★ WirePlumber, настройка Bluetooth: https://pipewire.pages.freedesktop.org/wireplumber/daemon/configuration/bluetooth.html
 - BlueZ `profiles/audio/`.
 
 ## Поток

@@ -2,7 +2,7 @@
 
 ## Цель
 
-Получить полностью работоспособную окружение: контроллер виден, `bluetoothd` запущен, `btmon` пишет, инструменты установлены, репозитории BlueZ и kernel — клонированы.
+Получить полностью работоспособное окружение: контроллер виден, `bluetoothd` запущен, `btmon` пишет, инструменты установлены, репозитории BlueZ и kernel — клонированы.
 
 ## Что вы изучите
 
@@ -23,12 +23,15 @@
    # Debian/Ubuntu
    sudo apt install bluez bluez-tools bluez-hcidump bluez-obexd \
         libbluetooth-dev libdbus-1-dev libreadline-dev libudev-dev libical-dev \
-        libreadline-dev libdbus-glib-1-dev libasound2-dev libsbc-dev libldac-dev \
+        libdbus-glib-1-dev libasound2-dev libsbc-dev libldac-dev \
         wireshark tshark \
         build-essential pkg-config autoconf automake libtool \
-        firmware-realtek firmware-iwlwifi firmware-misc-nonfree \
-        python3-dbus python3-gi python3-pip
-   pip3 install --user dbus-next bleak pydbus
+        python3-dbus python3-gi python3-venv
+   # Debian: firmware лежит в non-free-firmware; в Ubuntu всё уже в пакете linux-firmware
+   sudo apt install firmware-realtek firmware-iwlwifi firmware-misc-nonfree
+   # системный pip закрыт (PEP 668), поэтому venv
+   python3 -m venv ~/lab/bt/.venv && . ~/lab/bt/.venv/bin/activate
+   pip install dbus-next bleak
    ```
 2. **PipeWire (для аудио).**
    ```bash
@@ -51,7 +54,7 @@
        https://git.kernel.org/pub/scm/linux/kernel/git/torvalds/linux.git
    cd linux
    git sparse-checkout add net/bluetooth drivers/bluetooth include/net/bluetooth \
-       Documentation/bluetooth Documentation/networking samples/bpf
+       Documentation/hid samples/uhid samples/bpf
    ```
 5. **Проверь, что BT работает.**
    ```bash
@@ -80,8 +83,7 @@
 7. **Tools проверка.**
    - `wireshark` запускается, видит `bluetooth-monitor` interface.
    - `tshark -D` показывает `bluetooth-monitor`.
-   - `python3 -c "import dbus_next; print(dbus_next.__version__)"`.
-   - `python3 -c "import bleak; print(bleak.__version__)"`.
+   - `pip show dbus-next bleak | grep -E "Name|Version"` (в активном venv).
 
 ## Критерии успеха
 
@@ -93,12 +95,12 @@
 
 ## Расширения
 
-- Поставь `bluetuith` — TUI-фронтенд: `cargo install bluetuith` или скачай release.
+- Поставь `bluetuith` — TUI-фронтенд: написан на Go, скачай release с https://github.com/bluetuith-org/bluetuith.
 - Создай systemd-user-service, который при login запускает `btmon -w /tmp/bt-$(date +%F).snoop`.
 - Купи / достань второй BT-контроллер другого вендора.
 
 ## Ресурсы
 
 - BlueZ readme в clone'не.
-- `Documentation/bluetooth/` в kernel source.
+- `net/bluetooth/` и `drivers/bluetooth/` в kernel source (отдельного каталога документации по Bluetooth в ядре нет).
 - Cheatsheets курса.

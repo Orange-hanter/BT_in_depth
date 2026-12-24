@@ -54,9 +54,9 @@ sudo kill %1
 ```bash
 sudo btmon -w pair-le.snoop &
 bluetoothctl
-> scan le on
+> scan le
 # найди LE-устройство
-> scan le off
+> scan off
 > pair AA:BB:CC:DD:EE:FF
 > quit
 sudo kill %1
@@ -97,7 +97,7 @@ bluetoothctl
 
 |                 | NoInputNoOutput | DisplayOnly | DisplayYesNo | KeyboardOnly | KeyboardDisplay |
 | --------------- | --------------- | ----------- | ------------ | ------------ | --------------- |
-| NoInputNoOutput | Just Works      | Just Works  | Just Works   | Passkey      | Just Works      |
+| NoInputNoOutput | Just Works      | Just Works  | Just Works   | Just Works   | Just Works      |
 | DisplayOnly     | Just Works      | Just Works  | Just Works   | Passkey      | Passkey         |
 | ...             |                 |             |              |              |                 |
 
@@ -110,7 +110,7 @@ sudo ls /var/lib/bluetooth/<your-adapter-bdaddr>/
 sudo cat /var/lib/bluetooth/<adapter>/<device>/info
 ```
 
-Объясни поля: `LinkKey`, `LongTermKey`, `IdentityResolvingKey`, `SignatureResolvingKey`.
+Объясни поля: `LinkKey`, `LongTermKey`, `PeripheralLongTermKey`, `IdentityResolvingKey`, `LocalSignatureKey`, `RemoteSignatureKey`.
 
 ### 5. Удаление и повторный pair
 
@@ -131,7 +131,7 @@ bluetoothctl pair AA:BB:CC:DD:EE:FF
 
 ## Расширения
 
-- Сравни pairing с устройством, использующим LE Legacy (старая HRM-лента), и LE Secure Connections (свежий taп). Видно ли разница в `btmon`?
+- Сравни pairing с устройством, использующим LE Legacy (старая HRM-лента), и LE Secure Connections (свежий таг). Видно ли разница в `btmon`?
 - Эксперимент: убей `bluetoothd` посреди pairing'а. Что произойдёт?
 - Смоделируй pairing failure: удали `info` файл на одной стороне, попробуй подключиться. Отследи «PIN or Key Missing».
 
@@ -140,4 +140,4 @@ bluetoothctl pair AA:BB:CC:DD:EE:FF
 - Core Spec Vol 3 Part C (GAP).
 - Core Spec Vol 3 Part H (SMP).
 - Core Spec Vol 4 Part E (HCI), секции по SSP commands.
-- LWN: «Bluetooth pairing methods» — общая картина.
+- BlueZ `doc/btmon-smp.rst` — разобранная трасса SMP.

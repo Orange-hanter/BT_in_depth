@@ -47,14 +47,14 @@ busctl call org.bluez /org/bluez/hci0 org.bluez.Adapter1 StopDiscovery
 
 ```bash
 ls ~/src/bluez/doc/
-less ~/src/bluez/doc/adapter-api.txt
-less ~/src/bluez/doc/device-api.txt
-less ~/src/bluez/doc/gatt-api.txt
-less ~/src/bluez/doc/agent-api.txt
-less ~/src/bluez/doc/advertising-api.txt
+less ~/src/bluez/doc/org.bluez.Adapter.rst
+less ~/src/bluez/doc/org.bluez.Device.rst
+less ~/src/bluez/doc/org.bluez.GattCharacteristic.rst
+less ~/src/bluez/doc/org.bluez.Agent.rst
+less ~/src/bluez/doc/org.bluez.LEAdvertisement.rst
 ```
 
-(или markdown аналоги — `.md`/`.rst` в свежих версиях BlueZ).
+(в старых версиях BlueZ — `adapter-api.txt`, `device-api.txt` и т.д.)
 
 Прочти как минимум первые два — они короткие и фундаментальные.
 
@@ -64,7 +64,7 @@ less ~/src/bluez/doc/advertising-api.txt
 less ~/src/bluez/src/main.c
 ```
 
-Найди `g_main_loop_run`. Это glib-event-loop. Все callback'и — на нём.
+Найди `mainloop_run_with_signal`. Под ней glib-event-loop (`src/shared/mainloop-glib.c`). Все callback'и — на нём.
 
 ## Готов?
 

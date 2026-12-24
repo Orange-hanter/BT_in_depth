@@ -11,7 +11,7 @@
 7. Чем `/dev/uhid` отличается от `/dev/hidg*` (USB HID gadget)?
 8. Чем sniff mode помогает мышиной latency?
 9. Что такое LE Connection Update procedure и кому она полезна?
-10. Что такое HID-BPF (Linux 6.0+)?
+10. Что такое HID-BPF (Linux 6.3+)?
 
 ## Задачи
 

@@ -21,8 +21,8 @@
 ## Ограничения
 
 - Не все донглы поддерживают SCO over HCI (есть «PCM bus» вариант — звук идёт через отдельный аудио-bus в чип, не через HCI). Тогда из user-space не достать.
-  - Проверь: `hciconfig -a` → `SCO`. Или: `cat /sys/class/bluetooth/hci0/sco_mtu` (если есть).
-  - На Linux: `modprobe -r btusb && modprobe btusb force_sco_routing=1` (для некоторых чипов).
+  - Проверь: `hciconfig -a` → `SCO MTU`. Нулевой MTU означает, что SCO через HCI нет.
+  - Если контроллер сообщает неверный SCO MTU: `modprobe -r btusb && modprobe btusb force_scofix=1`.
 - BlueZ/PipeWire может уже использовать SCO — отключи HFP profile перед твоим тестом.
 
 ## Этапы
@@ -34,7 +34,7 @@ hciconfig hci0 -a
 hciconfig hci0 voice         # voice setting (CVSD/A-law/μ-law)
 ```
 
-`Voice setting 0x0060` = CVSD, μ-law (legacy), для wideband — другое.
+`Voice setting 0x0060` = CVSD в эфире, линейный 16-битный PCM на HCI. Для mSBC используется `0x0003` (transparent): контроллер передаёт кадры как есть.
 
 ### 2. SCO socket
 
@@ -62,7 +62,7 @@ int cli = accept(s, NULL, NULL);
 Для учебной цели — попроси phone начать звонок. На Linux выполни:
 1. ACL + RFCOMM channel к Audio Gateway.
 2. AT commands negotiation (HFP HF).
-3. `AT+BCS=2` для mSBC, или `AT+BCS=1` CVSD.
+3. На `+BCS: 2` (mSBC) или `+BCS: 1` (CVSD) от телефона ответь `AT+BCS=` с тем же номером.
 4. После завершения AT-handshake — phone посылает `RING`.
 5. `ATA` (answer).
 6. Phone посылает `+CIEV: 2,1` (call active).
@@ -80,11 +80,11 @@ while ((n = read(cli, buf, sizeof(buf))) > 0) {
 fclose(f);
 ```
 
-`buf` — это либо CVSD-кодированный поток (linear), либо mSBC-кадры по 60 байт каждые 7.5 мс.
+`buf` — это либо линейный PCM (CVSD кодирует и декодирует сам контроллер), либо mSBC-кадры по 60 байт каждые 7.5 мс.
 
 ### 5. Декодирование
 
-CVSD = simple linear 8 kHz 16-bit signed PCM. `sox sco.raw -e signed -b 16 -c 1 -r 8000 sco.wav` — слушай.
+Для CVSD в файле уже PCM 8 kHz, 16 бит, signed: `sox -t raw -e signed -b 16 -c 1 -r 8000 /tmp/sco.raw sco.wav` — слушай.
 
 mSBC = SBC с фиксированным конфигом (16 kHz, mono, 16-bit, blocks=15, subbands=8, ...). Используй libsbc:
 
@@ -112,7 +112,7 @@ sbc_decode(&sbc, in_buf, sizeof(in_buf), out_pcm, sizeof(out_pcm), NULL);
 
 ## Расширения
 
-- Записывай и отправляй: открой WAV, encode в CVSD, шли через SCO как «синтетический микрофон». Phone должен услышать твою «речь».
+- Записывай и отправляй: открой WAV, приведи к 8 kHz/16 бит PCM, шли через SCO как «синтетический микрофон». Phone должен услышать твою «речь».
 - Эксперимент с задержкой: какая end-to-end latency?
 - Сравни CVSD vs mSBC качество на тестовом голосе.
 
@@ -126,5 +126,5 @@ sbc_decode(&sbc, in_buf, sizeof(in_buf), out_pcm, sizeof(out_pcm), NULL);
 
 - Core Spec Vol 4 Part E sections `Setup_Synchronous_Connection`, eSCO.
 - HFP 1.8 spec (для negotiation).
-- libsbc source (`code.google.com/.../sbc` или часть BlueZ).
+- libsbc: https://git.kernel.org/pub/scm/bluetooth/sbc.git.
 - BlueZ `tools/scotest.c`.

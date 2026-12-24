@@ -6,7 +6,7 @@
 
 ## Что вы изучите
 
-- RFCOMM как multiplexed serial: 31 channel поверх одного L2CAP-канала.
+- RFCOMM как multiplexed serial: до 30 server channel поверх одного L2CAP-канала.
 - `sockaddr_rc` и socket API.
 - SDP: как _объявить_ RFCOMM-сервис, чтобы peer мог найти channel.
 - Связь RFCOMM ↔ профили (HFP, SPP — Serial Port Profile, OBEX).
@@ -22,7 +22,7 @@
 int srv = socket(AF_BLUETOOTH, SOCK_STREAM, BTPROTO_RFCOMM);
 struct sockaddr_rc la = {
     .rc_family = AF_BLUETOOTH,
-    .rc_channel = 4,                       // 1-30 (0 reserved, 31 для DLCI=0)
+    .rc_channel = 4,                       // 1-30
 };
 bacpy(&la.rc_bdaddr, BDADDR_ANY);
 bind(srv, (struct sockaddr *)&la, sizeof(la));
@@ -40,7 +40,7 @@ listen(srv, 5);
 ```c
 #include <bluetooth/sdp.h>
 #include <bluetooth/sdp_lib.h>
-// см. bluez/test/spp-server.c
+// пример: bluez/tools/sdptool.c, функция add_sp
 ```
 
 ### 3. Client
@@ -63,7 +63,7 @@ write(cli, "hello\n", 6);
 int master, slave;
 char name[64];
 openpty(&master, &slave, name, NULL, NULL);
-printf("ptty at %s\n", name);
+printf("pty at %s\n", name);
 ```
 
 Теперь bridge:
@@ -100,5 +100,5 @@ sdptool browse AA:BB:CC:DD:EE:FF | grep -A 5 Hands-Free  # legacy
 ## Ресурсы
 
 - RFCOMM spec.
-- BlueZ `tools/rctest.c`, `test/spp-server.c`.
+- BlueZ `tools/rctest.c`, `test/test-profile`.
 - HFP 1.8 spec (для AT-команд).

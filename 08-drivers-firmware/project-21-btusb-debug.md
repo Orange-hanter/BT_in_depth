@@ -6,11 +6,11 @@
 
 ## Что вы изучите
 
-- USB protocol основы для BT: H2 endpoints, isochronous для SCO.
+- USB protocol основы для BT: control для команд, interrupt для событий, bulk для ACL, isochronous для SCO.
 - `btusb_setup_*` функции в drivers/bluetooth/btusb.c.
 - vendor quirks tables: `usb_device_id` + flags.
 - `usbmon` для USB-уровневого tracing'а.
-- `btmon -E ttyUSB0` для UART-уровневого (если транспорт UART).
+- `btattach` и `hci_uart`, если транспорт UART.
 
 ## Этапы
 
@@ -26,7 +26,7 @@ sleep 3
 sudo kill %1
 ```
 
-`Xu` — bus number (find through `lsusb`). Формат документирован: https://www.kernel.org/doc/Documentation/usb/usbmon.txt
+`X` в `Xu` — номер шины USB (из `lsusb`). Формат документирован: https://www.kernel.org/doc/Documentation/usb/usbmon.txt
 
 Альтернатива: Wireshark `usbmonX` interface.
 
@@ -46,9 +46,9 @@ btmon -r init.snoop | less
 1. **HCI_Reset** (0x0c03) — обычно первая.
 2. **Read_Local_Version** — host узнаёт версию.
 3. Vendor-specific:
-   - Intel: `Intel_Read_Version` (OGF=0x3F OCF=0x0005), `Intel_Read_Boot_Params`, `Intel_Reset`, `Intel_Read_DDC`.
-   - Realtek: `RTK_Read_ROM_Version` (OGF=0x3F OCF=0x006D), `RTK_Download_FW`.
-   - Broadcom: `BCM_Read_Local_Name`, `BCM_Set_Diag`, и main: `Download_Minidriver`.
+   - Intel: `Intel_Read_Version` (OGF=0x3F OCF=0x0005), `Intel_Read_Boot_Params` (OCF=0x000D), `Intel_Secure_Send` (OCF=0x0009, передача firmware), `Intel_Reset` (OCF=0x0001), `Intel_Write_DDC` (OCF=0x008B).
+   - Realtek: `RTK_Read_ROM_Version` (OGF=0x3F OCF=0x006D), `RTK_Download_FW` (OCF=0x0020).
+   - Broadcom: `Download_Minidriver` (OGF=0x3F OCF=0x002E), затем команды из `.hcd`: `Write_RAM` (OCF=0x004C) и `Launch_RAM` (OCF=0x004E).
 4. **Firmware download** — обычно через серию vendor-specific commands, передающих firmware-blob кусками.
 5. **HCI_Reset** опять (после firmware).
 6. **Read_Local_Version** опять (firmware теперь активен, версия другая).
@@ -96,18 +96,18 @@ sudo modprobe -r btusb && sudo modprobe btusb
 Если у тебя UART-BT:
 
 ```bash
-sudo btattach -B /dev/ttyAMA0 -P bcm -S 115200 -N
-sudo btmon -E ttyAMA0
+sudo btattach -B /dev/ttyAMA0 -P bcm -S 115200 -N &
+sudo btmon
 ```
 
-`-E` показывает H4 транспорт байт-за-байтом, до парсинга. Полезно для UART debugging.
+`btmon` получает пакеты от ядра, уже после разбора H4, и работает с UART так же, как с USB. Байты самого H4 на проводе видны только логическим анализатором. На Raspberry Pi OS адаптер обычно поднимает ядро по device tree, и `btattach` не нужен.
 
 ## Критерии успеха
 
 - Знаешь, какие vendor-команды Linux шлёт _твоему_ конкретному контроллеру.
 - Идентифицировал имя firmware файла.
 - Понимаешь, где в `drivers/bluetooth/` живёт init для твоего chipset'а.
-- Можешь объяснить любой dmesg-warning при модули модулей.
+- Можешь объяснить любой dmesg-warning при загрузке модулей.
 
 ## Расширения
 

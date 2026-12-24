@@ -25,6 +25,7 @@ Agent — это объект на твоей стороне, который Blu
 ### 1. Skeleton агента
 
 ```python
+import asyncio
 from dbus_next.aio import MessageBus
 from dbus_next.service import ServiceInterface, method
 from dbus_next import BusType
@@ -103,8 +104,9 @@ Capability коды (как строки D-Bus): `"DisplayOnly"`, `"DisplayYesNo
 В одном терминале — твой агент. В другом — `bluetoothctl`:
 
 ```bash
-bluetoothctl agent off   # выключаем стандартный
-bluetoothctl pair AA:BB:CC:DD:EE:FF
+bluetoothctl
+> agent off              # иначе pair обслужит агент самого bluetoothctl
+> pair AA:BB:CC:DD:EE:FF
 ```
 
 В логе твоего агента появится: `RequestConfirmation`, `DisplayPasskey`, или другая операция — в зависимости от IO capability обеих сторон.
@@ -145,6 +147,6 @@ bluetoothctl pair AA:BB:CC:DD:EE:FF
 
 ## Ресурсы
 
-- BlueZ `doc/agent-api.*`.
+- BlueZ `doc/org.bluez.Agent.rst`, `doc/org.bluez.AgentManager.rst`.
 - `bluez/test/simple-agent` (Python).
 - Core Spec Vol 3 Part H: что значит каждый pairing method.

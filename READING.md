@@ -4,7 +4,7 @@
 
 Все доступны бесплатно на https://bluetooth.com/specifications.
 
-- ★ **Bluetooth Core Specification 5.4** (или 5.3, 5.2 — самое свежее у тебя). 3000+ страниц. _Не_ читать целиком! Читать по необходимости:
+- ★ **Bluetooth Core Specification** 5.4 или новее (номера томов в курсе — по 5.4). 3000+ страниц. _Не_ читать целиком! Читать по необходимости:
   - **Vol 1, Part A** — Architecture. _Прочти полностью._
   - **Vol 3, Part C** — GAP. Pairing / Bonding / Roles.
   - **Vol 3, Part F** — ATT.
@@ -37,13 +37,12 @@
   - `l2cap_core.c` — L2CAP.
   - `mgmt.c` — current management API.
   - `smp.c` — Security Manager.
-  - `Documentation/networking/bluetooth.rst` (если есть).
 - ★ BlueZ репозиторий: https://git.kernel.org/pub/scm/bluetooth/bluez.git
   - `src/` — main daemon.
   - `profiles/` — реализации профилей.
   - `client/` — bluetoothctl.
-  - `tools/` — btmon, btmgmt, btattach.
-  - `doc/` — D-Bus API (markdown файлы — главный справочник).
+  - `monitor/` — btmon; `tools/` — btmgmt, btattach, l2test, rctest.
+  - `doc/` — D-Bus API, mgmt и разобранные трассы `btmon-*.rst`. Главный справочник.
 - ★ Linux BT mailing list архив: https://lore.kernel.org/linux-bluetooth/
 - ☆ BlueZ wiki: http://www.bluez.org/
 
@@ -67,15 +66,15 @@
 - ★ **InternalBlue** project (Mantz, Heinze) — for Broadcom firmware patching. Лучший образец BT reverse research.
   - https://github.com/seemoo-lab/internalblue
 - ★ **frankenstein** project — BT firmware fuzzing.
-- ☆ Книги Pratheek Hegde и Pieter Robyns по BT security.
+- ★ **crackle** — расшифровка LE Legacy pairing: https://github.com/mikeryan/crackle
 - ☆ Conference talks: Mike Ryan «Bluetooth: With Low Energy comes Low Security» (USENIX), DEFCON BT talks.
 
 ## Sniffer hardware документация
 
-- ★ **Ubertooth One** — http://ubertooth.sourceforge.net/
+- ★ **Ubertooth One** — https://ubertooth.readthedocs.io/ (железо снято с производства)
 - ★ **nRF52840 Dongle** + **nRF Sniffer for Bluetooth LE** software.
 - ☆ **Ellisys Bluetooth Tracker / Vanguard** — коммерческий, очень хороший.
-- ☆ **Sniffle** (nRF52840-based) — https://github.com/nccgroup/Sniffle.
+- ★ **Sniffle** (TI CC1352/CC26x2, например Sonoff CC2652P) — https://github.com/nccgroup/Sniffle.
 
 ## Wireshark
 
@@ -99,5 +98,5 @@
 ## Что _не_ читать
 
 - Старые статьи (до 2018) по BLE security — большинство покрывает legacy pairing, неактуально для LE Secure Connections.
-- Книги 2010-2015 по «BT programming» — стек существенно поменялся (BlueZ перешёл на D-Bus, hcid удалён).
+- Книги 2010-2015 по «BT programming» — стек существенно поменялся (BlueZ 5 сменил D-Bus API, `hcitool`/`hciconfig` устарели).
 - Туториалы «как пользоваться bluetoothctl» — это user-interface, не engineering.

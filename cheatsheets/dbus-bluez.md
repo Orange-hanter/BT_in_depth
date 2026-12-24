@@ -18,8 +18,8 @@ BlueZ экспонирует основную часть functionality чере�
 | Объект                                          | Interface                          |
 | ----------------------------------------------- | ---------------------------------- |
 | `/org/bluez/hciX`                               | `org.bluez.Adapter1`               |
-| `/org/bluez/hciX`                               | `org.bluez.AgentManager1` (на `/org/bluez`) |
-| `/org/bluez/hciX`                               | `org.bluez.ProfileManager1` (на `/org/bluez`)|
+| `/org/bluez`                                    | `org.bluez.AgentManager1`          |
+| `/org/bluez`                                    | `org.bluez.ProfileManager1`        |
 | `/org/bluez/hciX`                               | `org.bluez.GattManager1`           |
 | `/org/bluez/hciX`                               | `org.bluez.LEAdvertisingManager1`  |
 | `/org/bluez/hciX/dev_XX_XX_XX_XX_XX_XX`         | `org.bluez.Device1`                |
@@ -27,7 +27,7 @@ BlueZ экспонирует основную часть functionality чере�
 | `/org/bluez/hciX/dev_.../serviceXXXX/charYYYY`  | `org.bluez.GattCharacteristic1`    |
 | `/org/bluez/hciX/dev_.../serviceXXXX/charYYYY/descZZZZ` | `org.bluez.GattDescriptor1`|
 
-Все объекты также реализуют `org.freedesktop.DBus.ObjectManager`, `org.freedesktop.DBus.Properties`.
+Объекты также реализуют `org.freedesktop.DBus.Properties`. `org.freedesktop.DBus.ObjectManager` есть только на корне `/`.
 
 ## Главные методы
 
@@ -39,7 +39,7 @@ StopDiscovery()
 RemoveDevice(object)
 SetDiscoveryFilter({"Transport": "le", "RSSI": -100, ...})
 GetDiscoveryFilters() -> array
-ConnectDevice({"Address": ...})
+ConnectDevice({"Address": ...})   # experimental
 ```
 
 Properties: `Address`, `AddressType`, `Name`, `Alias`, `Class`, `Powered`, `Discoverable`, `Pairable`, `Discovering`, `UUIDs`.
@@ -133,9 +133,9 @@ sd_bus_call_method(bus, "org.bluez", "/org/bluez/hci0",
 
 1. Реализуй D-Bus сервис, экспонирующий `org.bluez.GattService1`, `org.bluez.GattCharacteristic1`, и `org.freedesktop.DBus.ObjectManager` на root path.
 2. Вызови `org.bluez.GattManager1.RegisterApplication(<root_path>, options)`.
-3. Bluez поднимет твои методы (`ReadValue`, `WriteValue`, ...) на каждый request от центрального.
+3. BlueZ вызовет твои методы (`ReadValue`, `WriteValue`, ...) на каждый request от центрального.
 
-См. `templates/gatt-server-skeleton.py` и projet-14.
+См. `templates/gatt-server-skeleton.py` и project-14.
 
 ## Регистрация profile (BR/EDR custom RFCOMM)
 
@@ -155,4 +155,4 @@ org.bluez.LEAdvertisingManager1.RegisterAdvertisement(path, options)
 
 ## Документация
 
-`bluez/doc/` в исходниках содержит markdown файлы для каждого интерфейса. Главное знакомство — это они.
+`bluez/doc/` в исходниках содержит по файлу на интерфейс: `org.bluez.Adapter.rst`, `org.bluez.Device.rst` и т.д. (до переезда на rst — `adapter-api.txt`, `device-api.txt`). Они же ставятся как man-страницы: `man org.bluez.Adapter`.

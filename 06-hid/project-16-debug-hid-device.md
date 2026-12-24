@@ -92,28 +92,32 @@ sudo kill ...
 
 ```bash
 sudo hcitool lp AA:BB:..      # link policy
-sudo hcitool sr AA:BB:.. 100 200  # sniff request: max=100 slots, min=200 slots — реально надо посмотреть man
+cat /sys/kernel/debug/bluetooth/hci0/sniff_min_interval   # в слотах по 0.625 мс
+cat /sys/kernel/debug/bluetooth/hci0/sniff_max_interval
 ```
 
-Или через kernel debugfs:
+Остальные параметры контроллера:
 ```bash
-ls /sys/kernel/debug/bluetooth/hci0/AA_BB_CC_DD_EE_FF/
+sudo ls /sys/kernel/debug/bluetooth/hci0/
 ```
 
 ### 10. Customize: connection parameters (LE)
 
-Для LE можно из `GattCharacteristic` callback'а попросить связь обновить параметры через ATT Connection Parameter Update Procedure. На уровне Linux: можно записать в:
+Для LE можно попросить со стороны устройства обновить параметры связи через L2CAP Connection Parameter Update Request (CID 0x0005). На уровне Linux значения по умолчанию для новых соединений лежат в debugfs, по файлу на параметр:
 ```bash
-echo "<min> <max> <latency> <timeout>" > /sys/kernel/debug/bluetooth/hci0/.../conn_param
+cd /sys/kernel/debug/bluetooth/hci0/      # нужен root
+cat conn_min_interval conn_max_interval   # единица — 1.25 мс
+cat conn_latency supervision_timeout      # события; единица — 10 мс
+echo 6 | sudo tee conn_min_interval       # 7.5 мс, затем переподключи устройство
 ```
-(точное имя зависит от версии ядра).
+Те же значения постоянно задаются в `/etc/bluetooth/main.conf`, секция `[LE]`.
 
 ## Критерии успеха
 
 - Знаешь профиль свой клавиатуры/мыши.
 - Можешь декодировать любой HID report по байтам.
 - Замерил latency (хотя бы примерно).
-- Если есть проблема — нашёл root cause или хотя бы paint clear hypothesis.
+- Если есть проблема — нашёл root cause или хотя бы сформулировал проверяемую гипотезу.
 - Документировал всё в `lab-notes/<device-name>.md`.
 
 ## Расширения

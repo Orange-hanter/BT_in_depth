@@ -1,8 +1,8 @@
-# Проект 17 — Linux как BT HID host для другого хоста (Linux = keyboard)
+# Проект 17 — Linux как BT-клавиатура для другого хоста
 
 ## Цель
 
-Превратить Linux в BT-клавиатуру: устройство подключается к телефону / другому компьютеру и отправляет keystrokes. Применение: дистанционное управление, headless server'ами.
+Превратить Linux в BT-клавиатуру: устройство подключается к телефону / другому компьютеру и отправляет keystrokes. По терминологии HID Linux здесь — _device_, а телефон — _host_. Применение: дистанционное управление, ввод на headless-серверах.
 
 ## Что вы изучите
 
@@ -10,7 +10,7 @@
 - Структура HID over Bluetooth Profile (PSM 0x0011, 0x0013).
 - HID Service Record для SDP.
 - Альтернатива: HOGP (HID over GATT) — проще, на LE.
-- Tools: `hidclient`, `hidpb`, `keyble`.
+- Готовые примеры: `hidclient`, `EmuBTHID`.
 
 ## Подходы
 
@@ -21,7 +21,8 @@
 Mandatory characteristics:
 - 0x2A4A HID Information (read-only)
 - 0x2A4B Report Map (read-only) — HID Report Descriptor!
-- 0x2A4D Report (read/notify) — собственно keystrokes
+- 0x2A4D Report (read/notify) — собственно keystrokes; к нему дескриптор 0x2908 Report Reference (report ID, тип Input = 1)
+- 0x2A4E Protocol Mode (read/write-without-response) — обязателен для клавиатур с Boot Protocol
 - 0x2A4C HID Control Point (write-without-response)
 
 Структура:
@@ -31,23 +32,18 @@ Mandatory characteristics:
 4. Pair с целевым хостом (телефон).
 5. Когда хост подписан на Report (через CCC), при каждом «нажатии» эмить notification со state'ом keystroke.
 
-Полный рабочий пример: `bluez/test/example-gatt-server` модифицировать под HID.
+Кроме HID Service спецификация HOGP требует Device Information (0x180A) и Battery (0x180F).
 
-Готовое решение: `keyble` или `key-mapper-bt` — посмотри готовые реализации.
+Отправная точка: `bluez/test/example-gatt-server`, модифицированный под HID. Для сверки — https://github.com/HeadHodge/Bluez-HID-over-Gatt-Keyboard-Peripheral.
 
 ### Подход B: BR/EDR HID Profile — сложнее
 
 Bluez должен зарегистрировать HID profile с собственным SDP record. Это требует:
-1. Сборка `bluetoothd` с `--enable-deprecated` (или patch).
-2. Создание `input.conf`.
-3. Альтернатива — `hidclient` (С) или `hidpb` (Python) проекты.
+1. Запуск `bluetoothd` с `--noplugin=input`, чтобы он не занимал PSM 0x0011 и 0x0013.
+2. SDP record клавиатуры через `ProfileManager1.RegisterProfile` (опция `ServiceRecord`).
+3. Два L2CAP-сервера на PSM 0x0011 и 0x0013.
 
-Шаги для `hidclient`:
-```bash
-git clone https://github.com/Mtillmann/hidclient
-cd hidclient && make
-sudo ./hidclient
-```
+Примеры: https://github.com/Alkaid-Benetnash/EmuBTHID, https://github.com/thanhlev/keyboard_mouse_emulate_on_raspberry, https://github.com/benizi/hidclient (C, не обновляется с 2017).
 
 ### 1. HOGP реализация (рекомендуется)
 
@@ -95,7 +91,7 @@ class HIDReport(ServiceInterface):
 - Advertise. Phone должен видеть как «BT keyboard».
 - Pair.
 - На phone'е появится возможность «использовать как клавиатуру».
-- Из Python — для каждого keystroke `emit_properties_changed({"Value": [mod, 0, key, 0, 0, 0, 0, 0]})`.
+- Из Python — для каждого keystroke `emit_properties_changed({"Value": bytes([mod, 0, key, 0, 0, 0, 0, 0])})`.
 
 ### 3. Стимуляция input
 
@@ -116,7 +112,7 @@ for line in sys.stdin:
 
 ### 4. Эксперимент
 
-Подключи свой Linux как клавиатуру к Android-телефону. Открой Notes. Напечатай через скрипт «hello world». Прорабатывает!
+Подключи свой Linux как клавиатуру к Android-телефону. Открой Notes. Напечатай через скрипт «hello world».
 
 ## Критерии успеха
 
@@ -135,6 +131,6 @@ for line in sys.stdin:
 ## Ресурсы
 
 - HOGP spec.
-- `keyble`, `hidpb`, `BTkb` — open-source примеры.
+- Проекты из раздела «Подход B» — open-source примеры.
 - HID Usage Tables 1.4.
 - BlueZ `test/example-gatt-server`.

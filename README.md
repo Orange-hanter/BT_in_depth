@@ -1,6 +1,6 @@
 # Bluetooth In-Depth on Linux — глубокий обучающий курс
 
-Курс из ~30 проектов, который проводит от нулевого понимания «как устроен Bluetooth-стек на Linux» до:
+Курс из 30 проектов (плюс подготовительный №00), который проводит от нулевого понимания «как устроен Bluetooth-стек на Linux» до:
 - разработки собственных драйверов для BT-чипов и устройств,
 - написания GATT-серверов/клиентов и кастомных профилей,
 - понимания и отладки HID/Audio/HFP/LE Audio,
@@ -26,7 +26,7 @@
 
 ## Шпаргалки и справка
 
-- [INDEX.md](INDEX.md) — все 30 проектов одной таблицей.
+- [INDEX.md](INDEX.md) — все проекты одной таблицей.
 - [GLOSSARY.md](GLOSSARY.md) — термины: HCI, ACL, SCO, L2CAP, ATT, GATT, GAP, HOGP, A2DP, BAP, и т.д.
 - [STUDY_TIPS.md](STUDY_TIPS.md) — как учить эту тему эффективно (она специфична — больше read-the-spec, чем read-the-code).
 - [TROUBLESHOOTING.md](TROUBLESHOOTING.md) — лечение типовых болей.
@@ -68,7 +68,7 @@ NN-module-name/
 - BlueZ 5.66+ (LE Audio, ISO). Лучше 5.72+.
 - PipeWire 1.0+ для аудио-стека.
 - Минимум один USB-BT-донгл (RTL/CSR/Intel/Broadcom — каждый со своим характером).
-- Опционально: nRF52840 USB dongle для роли «sniffer» и для своего LE-устройства, Raspberry Pi с UART-BT (для UART-стека), Ubertooth One.
+- Опционально: nRF52840 USB dongle для роли «sniffer» и для своего LE-устройства, донгл на TI CC2652P под Sniffle, Raspberry Pi с UART-BT (для UART-стека), Ubertooth One.
 
 ## Принципы
 

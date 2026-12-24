@@ -43,7 +43,7 @@ modinfo hidp
 lsmod | grep hidp
 ```
 
-`hidp` — kernel-module, обрабатывающий BR/EDR HID profile. Принимает L2CAP-соединения от bluetoothd и создаёт `input_dev`.
+`hidp` — kernel-module, обрабатывающий BR/EDR HID profile. Принимает L2CAP-соединения от bluetoothd и создаёт `input_dev`. Используется при `UserspaceHID=false`; в свежих BlueZ по умолчанию `true`, и BR/EDR HID, как и HOGP, идёт через `/dev/uhid`.
 
 ## 5. HOGP в bluetoothctl
 

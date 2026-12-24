@@ -14,8 +14,7 @@
 
 - ★ BlueZ `doc/` — README'ы для каждого интерфейса. Главный справочник.
 - ★ BlueZ source: `src/adapter.c`, `src/device.c`, `src/main.c`, `client/main.c`.
-- `Documentation/networking/bluetooth/` в kernel.
-- mgmt API: `doc/mgmt-api.txt` в bluez sources.
+- mgmt API: `doc/mgmt-protocol.rst` в bluez sources (раньше — `doc/mgmt-api.txt`).
 
 ## Поток модуля
 

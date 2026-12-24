@@ -7,7 +7,8 @@
 ```bash
 bluetoothctl                # интерактивный shell
 bluetoothctl --version
-bluetoothctl -- <команда>   # одна команда, без shell
+bluetoothctl <команда>      # одна команда, без shell
+bluetoothctl --timeout 30 scan le   # сканировать 30 секунд и выйти
 ```
 
 ## Базовое управление контроллером
@@ -29,8 +30,8 @@ default-agent
 
 ```
 scan on / off                # BR/EDR + LE одновременно
-scan le on                   # только LE
-scan bredr on                # только BR/EDR
+scan le                      # только LE
+scan bredr                   # только BR/EDR
 
 devices                      # все известные
 devices Paired               # только paired
@@ -72,10 +73,10 @@ default-agent                # сделать активным
 ```
 menu gatt                    # перейти в подменю
 list-attributes AA:BB:..
-select-attribute 0xNNNN      # выбрать handle
+select-attribute <UUID или путь>
 attribute-info               # описание
 read                         # прочитать value
-write 0x01 0x02 0x03         # записать
+write "0x01 0x02 0x03"       # записать
 notify on                    # включить notifications
 notify off
 acquire-write                # перевести в socket-mode (write)
@@ -89,7 +90,7 @@ menu advertise
 uuids 180D 180F              # advertise эти services
 manufacturer 0xFFFF 0x01 0x02
 service 0x180F 0x40           # service data
-solicit-uuids 1813
+solicit 1813
 clear                         # очистить config
 back
 
@@ -100,21 +101,20 @@ advertise off
 ## Mgmt-уровень из bluetoothctl
 
 ```
-menu mgmt
-power-cycle
-get-info
-set-le on / off
-set-bredr on / off
-set-secure-conn on
+menu mgmt                    # те же команды, что в btmgmt
+select 0
+info
+le on / off
+bredr on / off
+sc on
 back
 ```
 
 ## Скриптовое использование
 
 ```bash
-echo -e "power on\nagent on\ndefault-agent\npair AA:BB:CC:DD:EE:FF\nquit" | bluetoothctl
-# или через --
-bluetoothctl -- info AA:BB:CC:DD:EE:FF
+bluetoothctl info AA:BB:CC:DD:EE:FF
+bluetoothctl --agent NoInputNoOutput --timeout 30 pair AA:BB:CC:DD:EE:FF
 ```
 
 Лучше для скриптов — D-Bus напрямую (см. cheatsheets/dbus-bluez.md).

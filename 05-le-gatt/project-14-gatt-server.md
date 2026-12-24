@@ -8,7 +8,7 @@ Linux как peripheral. Запустить GATT-сервер с custom service 
 
 - BlueZ `GattManager1.RegisterApplication`.
 - Имплементация `org.bluez.GattService1`, `GattCharacteristic1`, `GattDescriptor1` интерфейсов.
-- `org.freedesktop.DBus.ObjectManager` корня application.
+- `org.freedesktop.DBus.ObjectManager` корня application (в `dbus-next` реализован внутри библиотеки).
 - LE Advertising для discoverable.
 - Дескриптор CCC (0x2902) и notify.
 - BlueZ `AcquireNotify` / `AcquireWrite` — file-descriptor-based path для low-overhead I/O.
@@ -50,7 +50,7 @@ class BatteryLevel(ServiceInterface):
 
     @method()
     def ReadValue(self, options: 'a{sv}') -> 'ay':
-        return [self._level]
+        return bytes([self._level])   # для 'ay' нужен bytes, список вызовет ошибку
     ...
 ```
 
@@ -74,11 +74,11 @@ async def _notify_loop(self):
 
 ### 4. Write handler
 
-Добавь character с flag `"write"`. Реализуй `WriteValue`. Принимай команды от клиента (например, byte 0x01 — LED on, 0x00 — off).
+Добавь характеристику с flag `"write"`. Реализуй `WriteValue`. Принимай команды от клиента (например, byte 0x01 — LED on, 0x00 — off).
 
 ### 5. AcquireWrite / AcquireNotify
 
-Эти методы — для high-throughput сценариев. Bluez создаёт unix-socket pair и отдаёт fd клиенту, чтобы не ходить через D-Bus на каждое write.
+Эти методы — для high-throughput сценариев. Сервер создаёт `socketpair(AF_UNIX, SOCK_SEQPACKET)`, один конец отдаёт `bluetoothd`, и данные идут через сокет, минуя D-Bus. Соединение для этого открывают с `MessageBus(..., negotiate_unix_fd=True)`.
 
 ```python
 @method()
@@ -87,7 +87,7 @@ def AcquireWrite(self, options: 'a{sv}') -> 'hq':
     pass
 ```
 
-Когда характеристика поддерживает AcquireWrite, bleak/D-Bus client может попросить fd, и писать в socket напрямую. Используется для GATT-based audio (LE Audio через GATT).
+На стороне клиента тот же метод вызывается у `bluetoothd`. BlueZ использует `AcquireWrite`, только если у характеристики экспортировано свойство `WriteAcquired`. К LE Audio это не относится: звук там идёт по ISO-каналам.
 
 ### 6. Тест: подключение со второго Linux
 
@@ -125,7 +125,7 @@ def Flags(self) -> 'as':
 
 ## Ресурсы
 
-- BlueZ `doc/gatt-api.*`.
+- BlueZ `doc/org.bluez.GattManager.rst`, `doc/org.bluez.GattCharacteristic.rst`.
 - `bluez/test/example-gatt-server` (Python в исходниках).
 - `bluez/test/example-advertisement`.
 - Core Spec Vol 3 Part G.

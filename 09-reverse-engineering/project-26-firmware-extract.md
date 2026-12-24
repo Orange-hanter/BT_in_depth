@@ -10,7 +10,7 @@
 
 ## Что вы изучите
 
-- Vendor read-memory HCI commands (Intel `READ_DDC`, Broadcom `Read_Memory`, etc.).
+- Vendor read-memory HCI commands (Broadcom `Read_RAM` и аналоги).
 - InternalBlue framework и его возможности.
 - Базовый ARM7/Cortex reverse в Ghidra/IDA для firmware.
 - Структуру patch-RAM (Broadcom): firmware = ROM + RAM patches.
@@ -23,7 +23,7 @@ Best для study:
 - **CSR**: legacy, через `csrtool`.
 
 Closed:
-- **Intel Bluetooth**: firmware ECDSA-signed, partial dump через DDC reads возможен.
+- **Intel Bluetooth**: firmware подписан, публичного способа снять dump нет.
 - **Qualcomm**: NDA-protected, исследование сложно.
 
 ## Этапы (Broadcom, через InternalBlue)
@@ -49,7 +49,7 @@ sudo internalblue
 ### 3. Read memory
 
 ```
-> readmem 0x00000000 0x100
+> hexdump -l 0x100 0x00000000
 ```
 
 Прочесть ROM/RAM по адресу. Для Broadcom — обычно начало ROM по 0x00000000.
@@ -57,7 +57,7 @@ sudo internalblue
 ### 4. Сохранение dump'а
 
 ```
-> readmem 0x000000 0x100000 -f /tmp/rom.bin
+> dumpmem -f /tmp/rom.bin
 ```
 
 Может занять минуты — каждый read это HCI vendor command.
@@ -73,20 +73,14 @@ sudo internalblue
 InternalBlue умеет patch RAM в runtime:
 
 ```
-> writemem 0x12345 'aa bb cc'
+> writemem --hex 0x12345 aabbcc
 ```
 
 Можно изменить поведение controller'а на лету. Не сохранится при reboot, но достаточно для эксперимента.
 
 ## Этапы (Intel)
 
-Intel firmware signed, full dump затруднён. Но можно:
-
-```c
-// HCI vendor: Read DDC (0xFC8E? — точный OCF в btintel.c)
-```
-
-И получить config-data, parameters. Сам firmware code — нет.
+Intel firmware подписан, команды чтения памяти в открытом драйвере нет. Доступно изучение файлов из `linux-firmware` (project-22): `.sfi` — код, `.ddc` — параметры, которые драйвер пишет командой `0xFC8B`.
 
 ## Этапы (Realtek)
 
@@ -117,7 +111,6 @@ Intel firmware signed, full dump затруднён. Но можно:
 ## Ресурсы
 
 - InternalBlue paper и repo.
-- Mantz et al., USENIX talks.
+- Mantz et al., «InternalBlue – Bluetooth Binary Patching and Experimentation Framework» (MobiSys 2019).
 - Ghidra (NSA tool).
 - frankenstein project (LE fuzzing).
-- LWN: «Broadcom Bluetooth firmware patching with InternalBlue».

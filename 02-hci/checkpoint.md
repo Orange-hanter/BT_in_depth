@@ -11,7 +11,7 @@
 7. Чем активный scan отличается от пассивного?
 8. Структура `LE_Advertising_Report`. Какие поля у каждого report?
 9. Что такое flow control в HCI? Зачем нужен `Number_Of_Completed_Packets`?
-10. btsnoop epoch — почему она такая странная (0 AD)?
+10. От какой даты отсчитывается timestamp в btsnoop и как перевести его в Unix time?
 
 ## Задачи
 

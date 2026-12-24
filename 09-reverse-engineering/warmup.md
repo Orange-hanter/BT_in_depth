@@ -5,7 +5,7 @@
 Прежде чем брать sniffer — определись, что собираешься RE:
 
 - ✅ Твоё собственное устройство — OK.
-- ✅ Купленное legitимно устройство для personal use — OK.
+- ✅ Законно купленное устройство для личного использования — OK.
 - ⚠ Чужое устройство без разрешения — ОЧЕНЬ внимательно с законами вашей страны.
 - ❌ Корпоративная инфраструктура без авторизации — не делай.
 
@@ -25,28 +25,28 @@
 
 ### Sniffle (NCC Group)
 
-Open-source firmware для nRF52840:
+Open-source firmware для TI CC1352/CC26x2 (на nRF52840 не работает). Самое доступное железо — Sonoff Zigbee 3.0 USB Dongle Plus на CC2652P (~$20):
 - https://github.com/nccgroup/Sniffle
 - Поддерживает Coded PHY (long range LE).
 
 ### Ubertooth One (~$120)
 
-Покрывает BR/EDR + LE.
+Покрывает BR/EDR + LE. Снят с производства, документация — https://ubertooth.readthedocs.io/.
 
 ### ESP32 как sniffer
 
-Слабее, но дешёвый. Esp32-promiscuous-mode позволяет sniffить advertising.
+Слабее, но дешёвый. Esp32-promiscuous-mode позволяет перехватывать advertising.
 
 ### Ellisys Bluetooth Tracker / Vanguard
 
-Профессиональный, $$$$. Видит всё, дешифрует.
+Профессиональный, $$$$. Пишет BR/EDR и LE одновременно, расшифровывает при известном ключе.
 
 ## 3. Android btsnoop
 
 На Android можно включить HCI logging:
 - Developer options → Enable Bluetooth HCI snoop log.
 - Воспроизведи проблему / использование.
-- `adb pull /sdcard/btsnoop_hci.log` (или `/data/log/bt/btsnoop_hci.log`).
+- Выключи и включи Bluetooth, чтобы лог начался, затем `adb bugreport`: в архиве ищи `btsnoop_hci.log` (обычно `FS/data/misc/bluetooth/logs/`). На старых версиях Android — `adb pull /sdcard/btsnoop_hci.log`.
 - Открой в Wireshark.
 
 Это _золотая_ техника: vendor app часто использует proprietary protocol, видимый только через btsnoop.
@@ -58,7 +58,7 @@ Open-source firmware для nRF52840:
 ## 5. Frida basics
 
 ```bash
-pip install frida-tools
+pip install frida-tools        # в venv
 frida-ls-devices
 frida-ps -U  # USB android device
 ```

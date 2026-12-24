@@ -12,9 +12,9 @@
 
 - `sockaddr_l2` структура: PSM, BD_ADDR, addr_type.
 - `setsockopt(BT_*)`: `BT_DEFER_SETUP`, `BT_FLUSHABLE`, `BT_POWER`, `BT_SECURITY`.
-- L2CAP modes: Basic (LE), ERTM (BR/EDR), Streaming.
+- L2CAP modes: Basic, ERTM и Streaming (BR/EDR), LE credit-based.
 - LE CoC: credit-based flow control.
-- Эхо-клиент через `socat` / `gatttool` для теста (или второй C-программой).
+- Эхо-клиент через `l2test` из BlueZ для теста (или второй C-программой).
 
 ## Этапы
 
@@ -58,7 +58,7 @@ LE PSM: 0x0001-0x007F SIG-assigned, 0x0080-0x00FF dynamic.
 struct bt_security sec = { .level = BT_SECURITY_LOW };
 setsockopt(srv, SOL_BLUETOOTH, BT_SECURITY, &sec, sizeof(sec));
 
-// MTU
+// MTU (только BR/EDR)
 struct l2cap_options opts = {0};
 socklen_t olen = sizeof(opts);
 getsockopt(srv, SOL_L2CAP, L2CAP_OPTIONS, &opts, &olen);
@@ -66,7 +66,7 @@ opts.imtu = 1024; opts.omtu = 1024;
 setsockopt(srv, SOL_L2CAP, L2CAP_OPTIONS, &opts, sizeof(opts));
 ```
 
-Современный API использует `BT_*` options (`BT_RCVMTU`, `BT_SNDMTU`):
+Для LE CoC вместо `L2CAP_OPTIONS` — `BT_RCVMTU` (`BT_SNDMTU` только читается, его задаёт peer):
 
 ```c
 uint16_t mtu = 1024;
@@ -107,8 +107,11 @@ ERTM (Enhanced Retransmission Mode) — полезен при ненадёжно
 
 ```c
 struct l2cap_options opts;
+socklen_t olen = sizeof(opts);
+getsockopt(srv, SOL_L2CAP, L2CAP_OPTIONS, &opts, &olen);   // остальные поля не трогаем
 opts.mode = L2CAP_MODE_ERTM;
 // + max_tx, fcs, txwin_size
+setsockopt(srv, SOL_L2CAP, L2CAP_OPTIONS, &opts, sizeof(opts));   // до listen()/connect()
 ```
 
 В `btmon` увидишь S-frames, I-frames.

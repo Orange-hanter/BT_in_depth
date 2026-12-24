@@ -16,7 +16,7 @@ dmesg | grep -iE 'bluetooth|hci|btusb' | tail -30
 sudo btmon -w /tmp/issue.snoop &
 # Воспроизведи баг
 # Останови btmon (Ctrl-C)
-btmon -t -r /tmp/issue.snoop | less
+btmon -T -r /tmp/issue.snoop | less
 ```
 
 `btmon`-лог — главное доказательство в любой BT-проблеме. Без него — догадки.
@@ -81,11 +81,11 @@ journalctl -u bluetooth -b
 
 ### Pairing работает, но connection падает через несколько секунд
 
-**Скорее всего:** Supervision Timeout (LSTO) истёк. У LE по умолчанию ~6 секунд. Если устройство «уходит в сон», ядро видит молчание и разрывает.
+**Скорее всего:** Supervision Timeout (LSTO) истёк. В ядре для LE по умолчанию 420 мс (`supervision_timeout` = 42 × 10 мс), устройство может запросить другое значение. Если устройство «уходит в сон», ядро видит молчание и разрывает.
 
 **Лечение:**
-- Tunable connection parameters от устройства (через GATT update request).
-- На стороне хоста — `bluetoothctl menu gatt` и параметры в `/sys/kernel/debug/bluetooth/hci0/`.
+- Устройство может запросить другие параметры (L2CAP Connection Parameter Update Request).
+- На стороне хоста — `supervision_timeout`, `conn_min_interval`, `conn_max_interval` в `/sys/kernel/debug/bluetooth/hci0/` или `ConnectionSupervisionTimeout` в `/etc/bluetooth/main.conf`, секция `[LE]`.
 
 ---
 
@@ -97,26 +97,26 @@ journalctl -u bluetooth -b
 
 **Диагностика:**
 ```bash
-# Открой ICE: с одной стороны — btmon, с другой — клавиатура idle
-# Заметь, в какой момент LE Connection Update / LL Termination
+sudo btmon -T | grep -A 3 -E 'Disconnect Complete|Connection Update'
+# оставь клавиатуру в покое и посмотри Reason в Disconnect Complete
 ```
 
 **Лечение:**
-- Уменьши Supervision Timeout (если устройство позволяет переговорить).
-- Включи sniff mode в BR/EDR через mgmt API.
-- На «вечно подключённых» девайсах — bluetoothd с настройкой `AutoEnable=true` в `/etc/bluetooth/main.conf`.
+- Reason 0x08 (Connection Timeout): увеличь Supervision Timeout.
+- Reason 0x13 (Remote User Terminated): клавиатура уснула сама. Проверь, что она `Trusted` и `Bonded` в `bluetoothctl info`: тогда bluetoothd примет её переподключение.
+- Проверь `IdleTimeout` в `/etc/bluetooth/input.conf`: 0 — не отключать по простою.
 
 ### Мышь «прыгает» / лаги
 
 **Причины:**
 - WiFi 2.4 GHz interference.
-- BR/EDR vs LE сосуществование на чипе (на дешёвых дешёвых donglах).
+- BR/EDR vs LE сосуществование на чипе (на дешёвых донглах).
 - Polling rate / LE Connection Interval слишком большой.
 
 **Лечение:**
 - WiFi на 5 GHz.
-- Уменьшить connection interval (через GATT update — но устройство должно согласиться).
-- Сменить donglе на чип с лучшим Coexistence (Intel AX чаще ОК).
+- Уменьшить connection interval (через Connection Parameter Update — но устройство должно согласиться).
+- Сменить донгл на чип с лучшим Coexistence (Intel AX чаще ОК).
 
 ### Клавиатура не вводит сразу после suspend/resume
 
@@ -145,7 +145,7 @@ pactl list sinks
 **Симптом:** sink есть, но в state SUSPENDED.
 
 **Лечение:**
-- В PipeWire: `pactl set-default-sink bluez_output.AA_BB_CC_DD_EE_FF.a2dp_sink`.
+- В PipeWire: возьми имя из `pactl list sinks short` и выполни `pactl set-default-sink bluez_output.AA_BB_CC_DD_EE_FF.1`.
 - Если sink _нет_ — A2DP profile не активен. `bluetoothctl info AA:..` покажет UUIDs; среди них должен быть Audio Sink (0x110b) или Audio Source (0x110a).
 
 ### Звук «дребезжит», quality плохая
@@ -162,16 +162,16 @@ journalctl --user -u pipewire-pulse -f
 ```
 
 **Лечение:**
-- PipeWire: убедись, что `~/.config/pipewire/pipewire.conf.d/` имеет нужные настройки. Codec выбран в `/etc/pipewire/media-session.d/bluez-monitor.conf` или PipeWire equivalent.
-- Установи `pipewire-codec-aac`, `libfreeaptx`, `libldac`.
+- Список codec'ов задаёт WirePlumber: `bluez5.codecs` в секции `monitor.bluez.properties`, файл в `~/.config/wireplumber/wireplumber.conf.d/`.
+- Проверь, что для нужного codec'а есть плагин `libspa-codec-bluez5-<codec>.so` (модуль 07, warmup).
 
-### При звонке HFP в режиме «monastery» (плохое качество)
+### При звонке звук плохого качества
 
 **Это нормально для CVSD (8 kHz)**. Лечение: ищи устройство с wideband (mSBC) и chipset с mSBC support. Свежие AirPods умеют, бюджетные часто — нет.
 
 ### A2DP / HFP переключается сам в HFP при системном звонке
 
-Это by-design. Хочешь оставить высокое качество — отключи HFP profile в bluetoothctl. Но микрофон не будет работать.
+Это by-design. Хочешь оставить высокое качество — выбери профиль `a2dp-sink` через `pactl set-card-profile` и отключи автопереключение: `wpctl settings --save bluetooth.autoswitch-to-headset-profile false`. Но микрофон не будет работать.
 
 ---
 
@@ -188,9 +188,20 @@ journalctl --since 'last hour' | grep -iE 'bluetooth|btusb'
 **Часто:** USB BT-донгл просыпается с broken state. `btusb` пытается re-init, но vendor-firmware crashed.
 
 **Лечение:**
-- В `/etc/systemd/system/bt-resume.service`: `ExecStart=/usr/sbin/rfkill block bluetooth; sleep 1; rfkill unblock bluetooth`.
+- Создай `/etc/systemd/system/bt-resume.service` и включи его (`systemctl enable bt-resume`):
+  ```ini
+  [Unit]
+  After=suspend.target
+
+  [Service]
+  Type=oneshot
+  ExecStart=/bin/sh -c 'rfkill block bluetooth; sleep 1; rfkill unblock bluetooth'
+
+  [Install]
+  WantedBy=suspend.target
+  ```
 - Update firmware (см. модуль 08).
-- Иногда — пересборка ядра с патчем `quirks.h` для конкретного USB-ID.
+- Иногда — пересборка ядра с quirk для конкретного USB-ID в `btusb.c`.
 
 ---
 
@@ -200,7 +211,7 @@ journalctl --since 'last hour' | grep -iE 'bluetooth|btusb'
 
 **Диагностика:**
 ```bash
-bluetoothctl scan le on
+bluetoothctl --timeout 20 scan le
 # btmon должен показать LE Advertising Reports
 ```
 
@@ -216,7 +227,9 @@ bluetoothctl scan le on
 - `0x02` Read Not Permitted
 - `0x05` Insufficient Authentication
 - `0x0F` Insufficient Encryption
-- `0x12` Out of Range
+- `0x12` Database Out Of Sync
+- `0x13` Value Not Allowed
+- `0xFF` Out of Range
 
 Если `Insufficient Authentication`/`Encryption` — нужно сначала pair/encrypt.
 

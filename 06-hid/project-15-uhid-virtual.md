@@ -75,9 +75,9 @@ sudo evtest /dev/input/eventNEW
 
 Открой текстовый редактор, поставь фокус. Запусти заново — увидишь ввод.
 
-### 5. Multi-finger mouse
+### 5. Мышь
 
-В bonus, сделай Pointer-устройство:
+Как дополнение сделай Pointer-устройство:
 
 ```c
 0x05, 0x01,        // Usage Page (Generic Desktop)

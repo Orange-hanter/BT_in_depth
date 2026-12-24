@@ -160,6 +160,6 @@ def main():
 
 ## Ресурсы
 
-- BlueZ `doc/adapter-api.*`, `doc/device-api.*`.
-- `dbus-next` docs: https://python-dbus-next.readthedocs.io/.
+- BlueZ `doc/org.bluez.Adapter.rst`, `doc/org.bluez.Device.rst`.
+- `dbus-next` docs: https://python-dbus-next.readthedocs.io/. Последний коммит — 2024 год; поддерживаемый форк с тем же API — [`dbus-fast`](https://github.com/Bluetooth-Devices/dbus-fast).
 - `bluetoothctl` source — `bluez/client/main.c`.

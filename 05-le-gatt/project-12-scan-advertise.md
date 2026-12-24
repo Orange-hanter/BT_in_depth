@@ -22,7 +22,7 @@
 
 Используй проект 04 как базу. Расширь:
 - Декодер всех AD-types (см. CSS).
-- Печатать манfacturer data в hex и попробовать угадать компанию по company-id.
+- Печатать manufacturer data в hex и попробовать угадать компанию по company-id.
 - Активный scan: добавь читать scan response.
 
 ### 2. Список known company IDs
@@ -33,7 +33,7 @@
 - 0x0075 Samsung
 - 0x00E0 Google
 - 0x0157 Anhui Huami (Mi Band)
-- 0x0822 LG
+- 0x00C4 LG Electronics
 - 0xFFFF "for testing"
 
 Распознавать первые 2 байта в `0xFF` AD-type.
@@ -113,5 +113,5 @@ Build adv_data руками: `[02][01][06]` — Flags AD, LE General Discoverabl
 
 - Core Spec Vol 6 Part B.
 - Core Spec Supplement.
-- BlueZ `tools/btmgmt.c` — есть `add-adv` команда.
+- BlueZ `client/mgmt.c` — есть `add-adv` команда.
 - nRF Connect tool — отличный кросс-валидатор.

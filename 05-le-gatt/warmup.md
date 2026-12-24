@@ -3,9 +3,7 @@
 ## 1. Какие LE-устройства рядом?
 
 ```bash
-bluetoothctl scan le on
-# подожди 30 сек
-bluetoothctl scan off
+bluetoothctl --timeout 30 scan le
 bluetoothctl devices
 ```
 
@@ -50,7 +48,7 @@ Bluetooth SIG публикует Assigned Numbers. Главные:
 - 0x1812 HID Service (HOGP).
 - 0x1819 Location and Navigation.
 - 0x181C User Data.
-- 0x183C Object Transfer.
+- 0x1825 Object Transfer.
 - 0xFD6F Google/Apple Exposure Notification.
 
 Characteristics:
@@ -68,6 +66,7 @@ Descriptors:
 ## 5. bleak demo
 
 ```bash
+python3 -m venv ~/lab/bt/.venv && . ~/lab/bt/.venv/bin/activate
 pip install bleak
 python -c "
 import asyncio

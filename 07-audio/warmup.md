@@ -13,12 +13,11 @@ PipeWire должен быть «active». PulseAudio как _legacy_ — на �
 ## 2. BT-аудио модули
 
 ```bash
-pactl list modules | grep -i bluez
-# или для PipeWire:
-pw-cli ls Module | grep -A 5 bluez
+pw-cli ls Device | grep -i -B2 -A5 bluez
+systemctl --user status wireplumber
 ```
 
-`module-bluez5-discover` / `libpipewire-module-bluez5` отвечает за интеграцию.
+За интеграцию отвечает SPA-плагин `libspa-bluez5.so`, загружает и настраивает его WirePlumber. В чистом PulseAudio это `module-bluez5-discover`.
 
 ## 3. BT-устройство как card
 
@@ -40,7 +39,7 @@ pactl list cards | grep -A 50 "$CARD" | head -80
 # увидишь Profiles:
 #   a2dp-sink-aac
 #   a2dp-sink-sbc
-#   handsfree-head-unit-msbc
+#   headset-head-unit-msbc
 #   off
 ```
 
@@ -53,9 +52,8 @@ pactl set-card-profile $CARD a2dp-sink-aac
 
 PipeWire config:
 ```bash
-cat /usr/share/pipewire/pipewire-pulse.conf.d/*.conf 2>/dev/null
-cat /etc/pipewire/pipewire.conf.d/*.conf 2>/dev/null
-ls /usr/lib/x86_64-linux-gnu/pipewire-0.3/ | grep bluez
+cat ~/.config/wireplumber/wireplumber.conf.d/*.conf 2>/dev/null   # секция monitor.bluez.properties
+cat /etc/wireplumber/wireplumber.conf.d/*.conf 2>/dev/null
 ls /usr/lib/x86_64-linux-gnu/spa-0.2/bluez5/   # codec plugins
 ```
 
@@ -75,8 +73,9 @@ sudo apt install libfreeaptx0 libldacbt-enc2 libldacbt-abr2
 ## 7. PipeWire debug
 
 ```bash
-PIPEWIRE_DEBUG=4 pipewire-pulse 2>&1 | grep -i bluez
-journalctl --user -u pipewire-pulse -f
+systemctl --user stop wireplumber
+WIREPLUMBER_DEBUG="spa.bluez5*:4" wireplumber 2>&1 | grep -i bluez   # Ctrl-C, потом start
+journalctl --user -u wireplumber -f
 ```
 
 Можно увидеть codec selection логику.
@@ -104,7 +103,7 @@ LE Audio _свежее_. Проверь наличие:
 
 ```bash
 ls /usr/lib/x86_64-linux-gnu/spa-0.2/bluez5/ | grep lc3
-sudo bluetoothd --version
+bluetoothctl version
 ```
 
 В `/etc/bluetooth/main.conf` для experimental — `Experimental = true`.
