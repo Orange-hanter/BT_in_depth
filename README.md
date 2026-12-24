@@ -1,6 +1,6 @@
 # Bluetooth In-Depth on Linux — глубокий обучающий курс
 
-Курс из 30 проектов (плюс подготовительный №00), который проводит от нулевого понимания «как устроен Bluetooth-стек на Linux» до:
+Курс из 32 проектов (плюс подготовительный №00), который проводит от нулевого понимания «как устроен Bluetooth-стек на Linux» до:
 - разработки собственных драйверов для BT-чипов и устройств,
 - написания GATT-серверов/клиентов и кастомных профилей,
 - понимания и отладки HID/Audio/HFP/LE Audio,
@@ -41,6 +41,7 @@
 ```
 NN-module-name/
 ├── README.md         — обзор, цели, что прочитать в спеке и в дереве ядра
+├── theory.md         — сжатая теория (пока только модуль 05)
 ├── warmup.md         — короткие упражнения (30–90 мин)
 ├── checkpoint.md     — самопроверка
 ├── answers.md        — ответы на вопросы самопроверки (модули 00–09)
@@ -58,7 +59,7 @@ NN-module-name/
 | 02 | [HCI: язык хоста с контроллером](02-hci/README.md)    | HCI commands/events, ACL/SCO, btsnoop, raw HCI socket  |
 | 03 | [BlueZ + D-Bus](03-bluez/README.md)                   | Архитектура bluetoothd, D-Bus API, mgmt-сокет          |
 | 04 | [L2CAP, RFCOMM, SCO](04-l2cap-sco/README.md)          | Базовые транспорты поверх HCI                          |
-| 05 | [LE и GATT](05-le-gatt/README.md)                     | Advertising, scanning, GATT client/server, security    |
+| 05 | [LE и GATT](05-le-gatt/README.md)                     | Advertising, scanning, GATT, скорость, приватность     |
 | 06 | [HID over Bluetooth](06-hid/README.md)                | HID-profile, HOGP, uhid, отладка клавиатур/мышей       |
 | 07 | [Аудио: A2DP, HFP, LE Audio](07-audio/README.md)      | Codec negotiation, PipeWire, AVRCP, codec-плагины      |
 | 08 | [Драйверы и прошивки](08-drivers-firmware/README.md)  | btusb, btintel/btrtl/btbcm/btmtk/btqca, firmware load  |

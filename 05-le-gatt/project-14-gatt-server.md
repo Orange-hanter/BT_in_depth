@@ -107,7 +107,7 @@ def Flags(self) -> 'as':
     return ["encrypt-read", "encrypt-write"]
 ```
 
-Теперь чтение _без_ паринга вернёт `Insufficient Authentication / Encryption`. Pair → можно читать.
+Теперь на чтение _без_ паринга сервер ответит `Insufficient Encryption` или `Insufficient Authentication`. Клиент на BlueZ сам начнёт pairing в ответ на эту ошибку, поэтому ищи её в `btmon`. Pair → можно читать. Подробно — [проект 32](project-32-privacy-access.md).
 
 ## Критерии успеха
 

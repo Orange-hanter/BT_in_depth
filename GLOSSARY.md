@@ -128,3 +128,6 @@
 - **LE Whitelist / Filter Accept List** — список «разрешённых» peer для приёма.
 - **Privacy Mode** — Network vs Device privacy (когда controller resolves RPA).
 - **Connection parameters** — Interval, Latency, Supervision Timeout — управляют LE connection life cycle.
+- **Connection event** — окно, в котором central и peripheral обмениваются пакетами; повторяется каждый Interval.
+- **Data Length Extension (DLE)** — пакет Link Layer до 251 байта вместо 27 (с BT 4.2). Не путать с ATT_MTU.
+- **LE PHY** — режим радио: 1M (обязательный), 2M (быстрее), Coded (дальше). 2M и Coded — с BT 5.0.

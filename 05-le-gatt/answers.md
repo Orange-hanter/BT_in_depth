@@ -41,3 +41,23 @@ Interval — период connection events, 7.5 мс – 4 с, шаг 1.25 мс
 **10. Какой UUID 0x180F? Какие в нём характеристики обязательные?**
 
 Battery Service. Обязательна одна характеристика — Battery Level (0x2A19), чтение, 1 байт, 0–100 %. Notify необязателен.
+
+**11. Кто назначает параметры соединения и как их меняет peripheral?**
+
+Назначает central: при создании соединения и командой `LE_Connection_Update`. Peripheral только просит: через `L2CAP Connection Parameter Update Request` или процедуру Link Layer. Central может отказать.
+
+**12. Чем ATT_MTU отличается от Data Length?**
+
+ATT_MTU согласуют хосты, она ограничивает один ATT PDU. Data Length согласуют контроллеры, она ограничивает один пакет Link Layer: 27 байт, с расширением до 251. Большой MTU без Data Length Extension работает, но PDU делится на много пакетов.
+
+**13. Как клиент узнаёт, что характеристика требует шифрования?**
+
+Из ошибки ATT при обращении: `Insufficient Authentication` (0x05) или `Insufficient Encryption` (0x0F). В properties этого нет: права доступа сервер не объявляет.
+
+**14. Почему после Just Works не читается `encrypt-authenticated-read`?**
+
+Just Works включает шифрование, но не защищает от MITM, поэтому ключ считается неаутентифицированным. Нужен Passkey, Numeric Comparison или OOB.
+
+**15. Что увидит central, если peripheral потерял ключ?**
+
+`Encryption Change` со статусом `PIN or Key Missing` (0x06) и разрыв. Свой ключ central сохраняет, поэтому устройство остаётся `Paired: yes`. Нужно удалить его и сделать pairing заново.

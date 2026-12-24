@@ -64,6 +64,59 @@ timeout 40 $PY lab/pair.py bredr >>$T/rf.log 2>&1
 timeout 30 $T/rfcomm "$ADDR0" "$ADDR1" 4 >>$T/rf.log 2>&1; echo "rc=$?" >>$T/rf.log
 expect "проект 10: RFCOMM и pty" $T/rf.log '^pty at /dev/pts/' '^reply: HELLO' '^rc=0'
 
+# --- Проект 31: peripheral просит 100–125 мс, central соглашается; затем поток notifications
+forget
+D=/sys/kernel/debug/bluetooth/hci1
+echo 100 >$D/conn_max_interval; echo 80 >$D/conn_min_interval   # сначала max: ядро требует min <= max
+$PY check/gatt-stream.py server hci1 >$T/stream-srv 2>&1 & S=$!
+$PY templates/advertise.py hci1 >$T/adv3 2>&1 & A=$!
+btmon -w $T/params.snoop >/dev/null 2>&1 & M=$!
+sleep 2
+timeout 60 $PY check/gatt-stream.py client "$ADDR1" hci0 2000 >$T/stream 2>&1
+kill -INT $M; wait $M; kill $S $A 2>/dev/null
+expect "проект 31: поток notifications" $T/stream 'received 2000/2000, in order: True'
+btmon -r $T/params.snoop -i hci0 >$T/params 2>&1
+expect "проект 31: Connection Parameter Update" $T/params 'Connection Parameter Update Request' \
+    'Connection Parameters accepted' 'Connection interval: 50.00 msec' 'Connection interval: 100.00 msec'
+echo 24 >$D/conn_min_interval; echo 40 >$D/conn_max_interval
+
+# --- Проект 32: Just Works даёт шифрование, но не аутентификацию
+modprobe algif_skcipher; $PY check/rpa.py test >$T/rpa 2>&1; expect "проект 32: ah() из спецификации" $T/rpa '^rpa: ok'
+access() {   # access ИМЯ АРГУМЕНТЫ_КЛИЕНТА... — клиент и трасса рядом
+    local out=$1 mon; shift
+    btmon -w $T/$out.snoop >/dev/null 2>&1 & mon=$!
+    sleep 0.5; timeout 60 $PY check/gatt-access.py client hci0 "$@" >$T/$out 2>&1
+    kill -INT $mon; wait $mon; btmon -r $T/$out.snoop -i hci0 >>$T/$out 2>&1
+}
+forget
+$PY check/gatt-access.py server hci1 >$T/access-srv 2>&1 & S=$!
+$PY templates/advertise.py hci1 >$T/adv4 2>&1 & A=$!
+sleep 1
+access justworks NoInputNoOutput
+expect "проект 32: Just Works" $T/justworks '^read encrypt-read.*: 02' '^read encrypt-authenticated-read.*error' 'Insufficient Authentication'
+kill $S $A 2>/dev/null; forget
+
+# --- Проект 32: Privacy = device, RPA, повторное подключение, потеря ключа
+daemon() { pkill -x bluetoothd; sleep 0.5; setsid /usr/libexec/bluetooth/bluetoothd -n "$@" >>/tmp/bluetoothd.log 2>&1 </dev/null & sleep 2; }
+sed 's/^#Privacy = off/Privacy = device/' /etc/bluetooth/main.conf >$T/main.conf
+daemon -f $T/main.conf
+$PY check/gatt-access.py server hci1 >$T/access-srv 2>&1 & S=$!
+$PY templates/advertise.py hci1 >$T/adv5 2>&1 & A=$!
+sleep 1
+access private KeyboardDisplay
+expect "проект 32: Numeric Comparison открывает все уровни" $T/private '^found: .* random paired=False' '^read encrypt-read.*: 02' '^read encrypt-authenticated-read.*: 03' '^read secure-read.*: 04'
+KEY=$(sed -n '/^\[IdentityResolvingKey\]/,/^$/s/^Key=//p' "/var/lib/bluetooth/$ADDR0/$ADDR1/info")
+RPA=$(awk '/^found:/{print $2}' $T/private)
+{ echo "key $KEY rpa $RPA"; $PY check/rpa.py resolve "$($PY check/rpa.py bluez "$KEY")" "$RPA"; } >$T/resolve 2>&1
+expect "проект 32: RPA разрешён ключом из info" $T/resolve '^resolved'
+access again KeyboardDisplay nopair
+expect "проект 32: подключение по сохранённому ключу" $T/again "^found: $ADDR1 public paired=True" '^read secure-read.*: 04'
+printf 'select %s\nremove %s\n' "$ADDR1" "$ADDR0" | timeout 5 bluetoothctl >/dev/null 2>&1; sleep 1
+access lost KeyboardDisplay nopair
+expect "проект 32: ключ потерян на peripheral" $T/lost 'PIN or Key Missing' '^end: .* paired=True connected=False'
+kill $S $A 2>/dev/null
+daemon
+
 # --- uhid: ядро должно увидеть клавиатуру и три нажатия 'a'
 # Читатель стартует первым: шаблон начинает печатать через секунду после создания устройства
 timeout 10 $PY - >$T/uhid 2>&1 <<'P' &
