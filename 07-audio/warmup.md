@@ -87,7 +87,7 @@ bluetoothctl info AA:..
 ```
 
 Типичные UUIDs:
-- 0x110A Audio Source (наушник может быть «source» для звонка)
+- 0x110A Audio Source — у телефона или компьютера. У наушников его обычно нет: микрофон в звонке идёт через HFP, а не A2DP
 - 0x110B Audio Sink
 - 0x110D Advanced Audio Distribution (родитель)
 - 0x110E AVRCP Controller / 0x110C Target
