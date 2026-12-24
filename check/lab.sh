@@ -98,6 +98,6 @@ mkdir $T/km && block 08-drivers-firmware/project-23-custom-driver.md c 0 >$T/km/
     && block 08-drivers-firmware/project-23-custom-driver.md Makefile 0 >$T/km/Makefile
 { make -s -C $T/km && insmod $T/km/fake-bt.ko && sleep 1 && hciconfig -a; rmmod fake_bt; dmesg | tail -20; } >$T/drv 2>&1
 expect "драйвер project-23: сборка и загрузка" $T/drv '^hci2:'
-grep -qE 'BUG:|Oops|WARNING:' <(dmesg) && { dmesg | tail -30 >$T/oops; fail "ядро без ошибок" $T/oops; } || ok "ядро без ошибок"
+if dmesg | grep -E -A3 'BUG:|Oops|WARNING:' >$T/oops; then fail "ядро без ошибок" $T/oops; else ok "ядро без ошибок"; fi
 
 exit $failed

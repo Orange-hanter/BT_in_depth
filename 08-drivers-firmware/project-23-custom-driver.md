@@ -89,7 +89,7 @@ static void __exit fake_exit(void)
 
 module_init(fake_init);
 module_exit(fake_exit);
-MODULE_LICENSE("GPL");
+MODULE_LICENSE("Dual MIT/GPL");
 MODULE_AUTHOR("lab");
 MODULE_DESCRIPTION("Fake HCI controller");
 ```
