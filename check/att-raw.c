@@ -46,6 +46,8 @@ static uint16_t discover(uint8_t op, uint16_t type)
         uint8_t q[7] = { op, start & 0xff, start >> 8, 0xff, 0xff, type & 0xff, type >> 8 };
         int n = request(q, sizeof(q), r);
         if (n < 2 || r[0] == 0x01) return found;          /* Attribute Not Found — конец */
+        /* Длину записи присылает сервер: ноль зациклил бы разбор, короткая увела бы за буфер */
+        if (r[1] < (op == 0x10 ? 6 : 7) || r[1] > n - 2) { puts("неверная длина записи"); return found; }
         uint16_t last = start;
         for (uint8_t *e = r + 2; e + r[1] <= r + n; e += r[1]) {
             int skip = op == 0x10 ? 4 : 5;                /* до UUID: границы или объявление */
@@ -58,7 +60,7 @@ static uint16_t discover(uint8_t op, uint16_t type)
             }
             puts("");
         }
-        if (last == 0xffff) return found;
+        if (last < start || last == 0xffff) return found; /* сервер не продвинулся или конец */
         start = last + 1;
     }
 }
@@ -73,7 +75,7 @@ static void expect_error(const char *name, const uint8_t *q, int len)
 
 static int long_value(uint16_t h)
 {
-    uint8_t value[60], back[80], q[MTU], r[MTU];
+    uint8_t value[60], back[60 + MTU], q[MTU], r[MTU] = {0};
     int n, got = 0, parts = 0;
     for (int i = 0; i < 60; i++) value[i] = i;
 
