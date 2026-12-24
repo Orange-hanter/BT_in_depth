@@ -13,12 +13,6 @@ rec() {   # rec ИМЯ КОМАНДА...
     echo "== $name"; timeout 40 "$@" || { kill $mon; echo "$name: сценарий не прошёл" >&2; exit 1; }
     sleep 1; kill -INT $mon; wait $mon || true
 }
-forget() {
-    bluetoothctl select "$ADDR0" >/dev/null 2>&1 || true
-    printf 'select %s\nremove %s\nselect %s\nremove %s\n' "$ADDR0" "$ADDR1" "$ADDR1" "$ADDR0" \
-        | timeout 5 bluetoothctl >/dev/null 2>&1 || true
-    sleep 1
-}
 
 # hciconfig, а не btmgmt: btmgmt без терминала зависает
 rec init bash -c 'hciconfig hci0 down; sleep 1; hciconfig hci0 up; sleep 1'

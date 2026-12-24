@@ -73,8 +73,6 @@ setsockopt(s, SOL_HCI, HCI_FILTER, &flt, sizeof(flt));
 // 5) Через N секунд: LE_Set_Scan_Enable Enable=0
 ```
 
-Если ответ — `Command Disallowed` (0x0C), ядро или `bluetoothd` уже использовали extended-команды (0x0041, 0x0042): смешивать их со старыми до `HCI_Reset` нельзя. Останови `bluetoothd` и сделай `hciconfig hci0 reset` или перейди на extended-вариант.
-
 Используй `hci_send_cmd(s, ogf, ocf, plen, params)`. Для read events — `read(s, buf, sizeof(buf))` с pre-set фильтром.
 
 ### 5. Декодировать advertising data
@@ -94,7 +92,12 @@ AD-format: `[len][type][data]` повторами.
 
 Реализуй декодер этих типов с печатью.
 
-На контроллере BT 5.x ядро само использует extended scan/advertising. Тогда legacy-команды `0x000b`/`0x000c` вернут `Command Disallowed (0x0c)`: смешивать наборы между reset'ами нельзя. Варианты: режим `HCI_CHANNEL_USER` с собственным `HCI_Reset` или команды `LE_Set_Extended_Scan_Parameters` (0x0041) и `LE_Set_Extended_Scan_Enable` (0x0042).
+### Если scan не работает
+
+- **`Command Disallowed` (0x0c).** На контроллере BT 5.x ядро само использует extended scan/advertising (0x0041, 0x0042). Смешивать их с legacy-командами `0x000b`/`0x000c` до `HCI_Reset` нельзя. Останови `bluetoothd` и сделай `hciconfig hci0 reset`, возьми `HCI_CHANNEL_USER` с собственным `HCI_Reset` или перейди на extended-команды.
+- **Команды проходят, а отчётов нет.** В `HCI_CHANNEL_USER` после `HCI_Reset` событие LE Meta (бит 61) в маске выключено: ядро за тебя контроллер не настраивает. Отправь `Set_Event_Mask` (0x03|0x0001) с включённым битом: `ff ff ff ff ff 1f 00 20`.
+
+Виртуальный контроллер из [lab/](../lab/README.md) не воспроизводит ни то, ни другое: он принимает смешанные команды и отправляет отчёты без маски. Рабочий пример обоих режимов — [check/hci-scan.c](../check/hci-scan.c); сначала напиши свой.
 
 ### 6. Команды `connect-le` и `disconnect`
 

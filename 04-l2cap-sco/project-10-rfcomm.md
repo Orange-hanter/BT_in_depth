@@ -36,6 +36,8 @@ listen(srv, 5);
 Через BlueZ D-Bus:
 - `org.bluez.ProfileManager1.RegisterProfile(path, uuid, options)` с `options` содержащими `Channel` и `Role: "server"`.
 
+По умолчанию `bluetoothd` пропускает подключение к профилю, только если его подтвердил агент (`AuthorizeService`) или устройство доверенное (`bluetoothctl trust`); опция `RequireAuthorization: false` отключает проверку. Иначе клиент получает `Connection refused`, хотя запись в SDP видна.
+
 Через legacy libsdp:
 ```c
 #include <bluetooth/sdp.h>
@@ -52,6 +54,8 @@ str2ba("AA:BB:CC:DD:EE:FF", &ra.rc_bdaddr);
 connect(cli, (struct sockaddr *)&ra, sizeof(ra));
 write(cli, "hello\n", 6);
 ```
+
+`connect` возвращает `Host is down`, если вторая сторона не принимает соединения (page scan выключен). BlueZ включает его, когда адаптер discoverable или уже есть сопряжённые BR/EDR-устройства. Pairing заранее не обязателен: ядро начнёт его само при подключении. Если pairing не прошёл, `connect` возвращает `Permission denied`.
 
 ### 4. pty bridge
 
@@ -70,7 +74,7 @@ printf("pty at %s\n", name);
 - Поток A: `read(rfcomm_fd)` → `write(master)`.
 - Поток B: `read(master)` → `write(rfcomm_fd)`.
 
-Используй `epoll`/`poll`. После запуска кто угодно может `minicom -D /dev/pts/N`.
+Используй `epoll`/`poll`. Переведи pty в raw-режим (`cfmakeraw` и `tcsetattr` на `slave`), иначе терминал вернёт данные эхом и изменит переводы строк. После запуска кто угодно может `minicom -D /dev/pts/N`.
 
 ### 5. Полезно для HFP debugging
 
@@ -100,5 +104,6 @@ sdptool browse AA:BB:CC:DD:EE:FF | grep -A 5 Hands-Free  # legacy
 ## Ресурсы
 
 - RFCOMM spec.
+- [check/rfcomm-pty.c](../check/rfcomm-pty.c) — рабочий пример сервера, клиента и моста; сначала напиши свой.
 - BlueZ `tools/rctest.c`, `test/test-profile`.
 - HFP 1.8 spec (для AT-команд).

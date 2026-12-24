@@ -47,6 +47,23 @@ timeout 20 $T/echo "$ADDR0" "$ADDR1" >$T/echo.log 2>&1; echo "rc=$?" >>$T/echo.l
 expect "le-l2cap-server: эхо" $T/echo.log '^rc=0'
 kill $L $S $A $C 2>/dev/null
 
+# --- Проект 04: сырые HCI-команды. Реклама своя: после соединения hci1 перестаёт рекламироваться
+gcc -Wall -Wextra -Werror check/hci-scan.c -o $T/scan -lbluetooth >$T/scan.log 2>&1
+$PY templates/advertise.py hci1 >$T/adv2 2>&1 & A=$!
+sleep 2
+timeout 20 $T/scan raw 0 >>$T/scan.log 2>&1; echo "raw rc=$?" >>$T/scan.log
+expect "проект 04: LE scan через HCI_CHANNEL_RAW" $T/scan.log "^ADV $ADDR1" '^raw rc=0'
+timeout 40 $T/scan user 0 "$ADDR1" >$T/user.log 2>&1; echo "user rc=$?" >>$T/user.log
+expect "проект 04: scan, connect, disconnect через HCI_CHANNEL_USER" $T/user.log 'resource busy' '^connected: status 0x00' '^user rc=0'
+kill $A 2>/dev/null; hciconfig hci0 up; sleep 1
+
+# --- Проект 10: RFCOMM и мост на pty; второе устройство принимает соединения после pairing
+gcc -Wall -Wextra -Werror check/rfcomm-pty.c -o $T/rfcomm -lbluetooth -lutil >$T/rf.log 2>&1
+forget   # иначе BlueZ помнит hci1 как LE-устройство и ждёт рекламу
+timeout 40 $PY lab/pair.py bredr >>$T/rf.log 2>&1
+timeout 30 $T/rfcomm "$ADDR0" "$ADDR1" 4 >>$T/rf.log 2>&1; echo "rc=$?" >>$T/rf.log
+expect "проект 10: RFCOMM и pty" $T/rf.log '^pty at /dev/pts/' '^reply: HELLO' '^rc=0'
+
 # --- uhid: ядро должно увидеть клавиатуру и три нажатия 'a'
 # Читатель стартует первым: шаблон начинает печатать через секунду после создания устройства
 timeout 10 $PY - >$T/uhid 2>&1 <<'P' &

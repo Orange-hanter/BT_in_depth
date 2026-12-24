@@ -31,12 +31,13 @@ $PY templates/gatt-client-skeleton.py $ADDR1 hci0
 | 06 HID | uhid | клавиатуры, HOGP с телефоном |
 | 08 Драйверы | свой драйвер (project-23) | `btusb`, загрузка firmware |
 
-Модули 07 и 09 требуют настоящих устройств. Проверка `check/lab.sh` покрывает шаблоны и загрузку драйвера; RFCOMM и raw HCI scan на стенде не проверялись.
+Модули 07 и 09 требуют настоящих устройств. Проверка `check/lab.sh` покрывает шаблоны, raw HCI scan (проект 04), RFCOMM с мостом на pty (проект 10) и загрузку драйвера.
 
 ## Особенности
 
 - Номера hciN и адреса `btvirt` назначает сам, поэтому сценарии читают их через `hciconfig`.
 - `btmgmt` без терминала зависает: в скриптах используй `hciconfig`, `bluetoothctl` или D-Bus.
+- `btvirt` мягче настоящего контроллера: не проверяет маску событий и не возвращает `Command Disallowed`, когда смешаны legacy- и extended-команды.
 - Логи: `/tmp/bluetoothd.log`, `/tmp/btvirt.log`.
 - Изменения вне `/course` пропадают после выхода.
 
@@ -45,6 +46,6 @@ $PY templates/gatt-client-skeleton.py $ADDR1 hci0
 | [run.sh](run.sh) | хост | собирает образ, запускает контейнер |
 | [boot.sh](boot.sh) | контейнер | загружает ВМ, возвращает код команды |
 | [up.sh](up.sh) | ВМ | D-Bus, `btvirt`, `bluetoothd` |
-| [env.sh](env.sh) | ВМ | адреса адаптеров |
+| [env.sh](env.sh) | ВМ | адреса адаптеров, сброс pairing |
 | [pair.py](pair.py) | ВМ | pairing hci0 с hci1 |
 | [record.sh](record.sh) | ВМ | запись трасс |
