@@ -31,7 +31,7 @@
    sudo apt install firmware-realtek firmware-iwlwifi firmware-misc-nonfree
    # системный pip закрыт (PEP 668), поэтому venv
    python3 -m venv ~/lab/bt/.venv && . ~/lab/bt/.venv/bin/activate
-   pip install dbus-next bleak
+   pip install dbus-fast bleak
    ```
 2. **PipeWire (для аудио).**
    ```bash
@@ -83,7 +83,7 @@
 7. **Tools проверка.**
    - `wireshark` запускается, видит `bluetooth-monitor` interface.
    - `tshark -D` показывает `bluetooth-monitor`.
-   - `pip show dbus-next bleak | grep -E "Name|Version"` (в активном venv).
+   - `pip show dbus-fast bleak | grep -E "Name|Version"` (в активном venv).
 
 ## Критерии успеха
 

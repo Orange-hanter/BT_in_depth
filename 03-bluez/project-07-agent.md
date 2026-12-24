@@ -26,9 +26,9 @@ Agent — это объект на твоей стороне, который Blu
 
 ```python
 import asyncio
-from dbus_next.aio import MessageBus
-from dbus_next.service import ServiceInterface, method
-from dbus_next import BusType
+from dbus_fast.aio import MessageBus
+from dbus_fast.service import ServiceInterface, method
+from dbus_fast import BusType
 
 AGENT_PATH = "/com/example/agent"
 
@@ -63,7 +63,7 @@ class Agent(ServiceInterface):
     def RequestConfirmation(self, device: 'o', passkey: 'u'):
         print(f"Agent: RequestConfirmation {device} passkey {passkey:06d}")
         if not self.accept:
-            from dbus_next import DBusError
+            from dbus_fast import DBusError
             raise DBusError("org.bluez.Error.Rejected", "user declined")
 
     @method()

@@ -97,12 +97,12 @@ dbus-monitor --system "sender='org.bluez'"
 - `org.freedesktop.DBus.ObjectManager.InterfacesAdded` — новое устройство / сервис.
 - `org.freedesktop.DBus.ObjectManager.InterfacesRemoved` — исчез.
 
-## Из Python (`dbus-next`)
+## Из Python (`dbus-fast`)
 
 ```python
 import asyncio
-from dbus_next.aio import MessageBus
-from dbus_next import BusType
+from dbus_fast.aio import MessageBus
+from dbus_fast import BusType
 
 async def main():
     bus = await MessageBus(bus_type=BusType.SYSTEM).connect()

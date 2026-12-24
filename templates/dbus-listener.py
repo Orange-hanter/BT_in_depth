@@ -5,9 +5,9 @@
 Запуск: python3 dbus-listener.py
 """
 import asyncio
-from dbus_next.aio import MessageBus
-from dbus_next import BusType
-from dbus_next.errors import DBusError, InterfaceNotFoundError
+from dbus_fast.aio import MessageBus
+from dbus_fast import BusType
+from dbus_fast.errors import DBusError, InterfaceNotFoundError
 
 
 async def main():
@@ -27,10 +27,13 @@ async def main():
             return
         watched.add(path)
         try:
-            node = await bus.introspect("org.bluez", path)
+            # В описаниях BlueZ бывают имена, которые dbus-fast по умолчанию отвергает
+            node = await bus.introspect("org.bluez", path, validate_property_names=False)
             props = bus.get_proxy_object("org.bluez", path, node).get_interface(
                 "org.freedesktop.DBus.Properties")
-        except (DBusError, InterfaceNotFoundError) as e:
+        except InterfaceNotFoundError:
+            return   # у объекта нет свойств, следить не за чем (например, /org/bluez)
+        except DBusError as e:
             watched.discard(path)
             print(f"[SKIP] {path}: {e}")
             return

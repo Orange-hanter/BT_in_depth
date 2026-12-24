@@ -22,6 +22,8 @@ mkdir -p ~/lab/bt/hci && cp templates/hci-raw.c templates/Makefile ~/lab/bt/hci/
 cd ~/lab/bt/hci && make hci-raw
 ```
 
+Python-шаблоны `advertise.py` и `gatt-server-skeleton.py` принимают имя адаптера первым аргументом, `gatt-client-skeleton.py` — вторым; по умолчанию `hci0`. Запустить их без железа можно на [стенде](../lab/README.md).
+
 ## Зависимости
 
 ```bash
@@ -30,5 +32,5 @@ sudo apt install libbluetooth-dev bluez
 
 # для Python
 python3 -m venv ~/lab/bt/.venv && . ~/lab/bt/.venv/bin/activate
-pip install dbus-next bleak     # bleak — кросс-платформенный клиент
+pip install dbus-fast bleak     # bleak — кросс-платформенный клиент
 ```

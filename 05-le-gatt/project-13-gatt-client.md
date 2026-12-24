@@ -4,7 +4,7 @@
 
 Реализовать GATT-клиента на трёх уровнях абстракции:
 1. `bleak` (high-level Python).
-2. BlueZ D-Bus (`dbus-next`) — средний.
+2. BlueZ D-Bus (`dbus-fast`) — средний.
 3. raw L2CAP + ATT (C) — низкий.
 
 Сравнить, что каждая абстракция показывает / скрывает.
@@ -42,8 +42,8 @@ Byte 1+: HR value
 ### 2. Средний — BlueZ D-Bus
 
 ```python
-from dbus_next.aio import MessageBus
-from dbus_next import BusType, Variant
+from dbus_fast.aio import MessageBus
+from dbus_fast import BusType, Variant
 
 async def gatt_explore(bus, dev_path):
     intro = await bus.introspect("org.bluez", dev_path)

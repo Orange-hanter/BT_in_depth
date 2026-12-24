@@ -8,7 +8,7 @@ Linux как peripheral. Запустить GATT-сервер с custom service 
 
 - BlueZ `GattManager1.RegisterApplication`.
 - Имплементация `org.bluez.GattService1`, `GattCharacteristic1`, `GattDescriptor1` интерфейсов.
-- `org.freedesktop.DBus.ObjectManager` корня application (в `dbus-next` реализован внутри библиотеки).
+- `org.freedesktop.DBus.ObjectManager` корня application (в `dbus-fast` реализован внутри библиотеки).
 - LE Advertising для discoverable.
 - Дескриптор CCC (0x2902) и notify.
 - BlueZ `AcquireNotify` / `AcquireWrite` — file-descriptor-based path для low-overhead I/O.
@@ -70,7 +70,7 @@ async def _notify_loop(self):
             self.emit_properties_changed({"Value": self._value})
 ```
 
-`dbus-next` имеет `ServiceInterface.emit_properties_changed`.
+`dbus-fast` имеет `ServiceInterface.emit_properties_changed`.
 
 ### 4. Write handler
 

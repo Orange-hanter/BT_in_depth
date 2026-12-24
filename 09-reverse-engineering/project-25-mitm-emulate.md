@@ -10,7 +10,7 @@
 
 - BLE-MITM: Linux advertises с тем же service UUID, что и target, побеждает в race за phone connection.
 - Затем Linux подключается к настоящему target и проксирует.
-- Tools: `gattacker`, `btlejuice`, `bettercap` (модуль BLE), или собственный на bleak + dbus-next.
+- Tools: `gattacker`, `btlejuice`, `bettercap` (модуль BLE), или собственный на bleak + dbus-fast.
 
 ## Этапы
 
@@ -42,11 +42,11 @@ e) **Forward**. Каждое read/write от phone — проксируй в cli
 ```python
 import asyncio
 from bleak import BleakClient, BleakScanner
-from dbus_next.aio import MessageBus  # для GATT server
+from dbus_fast.aio import MessageBus  # для GATT server
 
 async def mitm(target_address):
     # ... bleak to connect to target
-    # ... dbus-next to host GATT server mimicking target
+    # ... dbus-fast to host GATT server mimicking target
 
     async def on_read(uuid, options):
         return await client.read_gatt_char(uuid)

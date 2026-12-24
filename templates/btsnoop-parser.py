@@ -12,6 +12,7 @@
 
 Запуск: ./btsnoop-parser.py session.snoop
 """
+import signal
 import struct
 import sys
 from datetime import datetime, timedelta, timezone
@@ -83,8 +84,11 @@ if __name__ == "__main__":
     if len(sys.argv) != 2:
         print(f"usage: {sys.argv[0]} file.snoop", file=sys.stderr)
         sys.exit(2)
+    signal.signal(signal.SIGPIPE, signal.SIG_DFL)   # тихий выход при `| head`
     try:
         parse(sys.argv[1])
+    except BrokenPipeError:   # вывод закрыли раньше: btsnoop-parser.py f.snoop | head
+        os._exit(0)
     except (OSError, ValueError) as e:
         print(f"{sys.argv[1]}: {e}", file=sys.stderr)
         sys.exit(1)

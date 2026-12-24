@@ -5,7 +5,7 @@
 ## Цели
 
 - Знать структуру D-Bus объектов BlueZ.
-- Уметь писать клиенты на Python (dbus-next) и C (sd-bus).
+- Уметь писать клиенты на Python (dbus-fast) и C (sd-bus).
 - Понимать роль агента pairing'а.
 - Использовать mgmt-сокет напрямую (минуя bluetoothd).
 - Разобрать BlueZ-источники: где главный loop, где profile registration, как обрабатываются HCI events.

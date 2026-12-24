@@ -2,7 +2,7 @@
 
 ## Цель
 
-Написать на Python (`dbus-next`) приложение `bt-cli`, выполняющее минимум:
+Написать на Python (`dbus-fast`) приложение `bt-cli`, выполняющее минимум:
 - list adapters and devices;
 - scan N seconds, печатать каждое обнаруженное устройство live;
 - subscribe to PropertiesChanged и логировать изменения;
@@ -14,7 +14,7 @@
 - `org.bluez.Device1`: `Connect`, `Pair`, `Disconnect`, `ConnectProfile`.
 - `org.freedesktop.DBus.ObjectManager`: `GetManagedObjects`, `InterfacesAdded`, `InterfacesRemoved`.
 - `org.freedesktop.DBus.Properties`: `PropertiesChanged`.
-- Async модель `dbus-next` (asyncio).
+- Async модель `dbus-fast` (asyncio).
 
 ## Этапы
 
@@ -24,8 +24,8 @@
 #!/usr/bin/env python3
 import asyncio
 import argparse
-from dbus_next.aio import MessageBus
-from dbus_next import BusType
+from dbus_fast.aio import MessageBus
+from dbus_fast import BusType
 
 BLUEZ = "org.bluez"
 
@@ -63,7 +63,7 @@ async def scan(bus, seconds, transport="auto"):
     # filter
     flt = {}
     if transport != "auto":
-        from dbus_next import Variant
+        from dbus_fast import Variant
         flt["Transport"] = Variant("s", transport)  # "le", "bredr", "auto"
     await adapter.call_set_discovery_filter(flt)
 
@@ -161,5 +161,5 @@ def main():
 ## Ресурсы
 
 - BlueZ `doc/org.bluez.Adapter.rst`, `doc/org.bluez.Device.rst`.
-- `dbus-next` docs: https://python-dbus-next.readthedocs.io/. Последний коммит — 2024 год; поддерживаемый форк с тем же API — [`dbus-fast`](https://github.com/Bluetooth-Devices/dbus-fast).
+- `dbus-fast` docs: https://dbus-fast.readthedocs.io/. Это поддерживаемый форк `dbus-next`; в старых примерах из сети достаточно заменить `dbus_next` на `dbus_fast` в импортах.
 - `bluetoothctl` source — `bluez/client/main.c`.

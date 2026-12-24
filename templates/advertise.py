@@ -2,14 +2,15 @@
 """advertise.py — LE advertisement через BlueZ.
 
 Создаёт advertisement-объект на D-Bus, регистрирует через LEAdvertisingManager1.
-Запуск: sudo python3 advertise.py
+Запуск: sudo python3 advertise.py [hci0]
 """
 import asyncio
-from dbus_next.aio import MessageBus
-from dbus_next.service import ServiceInterface, method, dbus_property, PropertyAccess
-from dbus_next import BusType, Variant
+import sys
+from dbus_fast.aio import MessageBus
+from dbus_fast.service import ServiceInterface, method, dbus_property, PropertyAccess
+from dbus_fast import BusType, Variant
 
-ADAPTER = "/org/bluez/hci0"
+ADAPTER = "/org/bluez/" + (sys.argv[1] if len(sys.argv) > 1 else "hci0")
 ADV_PATH = "/com/example/adv0"
 
 

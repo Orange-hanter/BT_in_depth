@@ -3,20 +3,21 @@
 
 Экспонирует один сервис с одной характеристикой (read/write/notify).
 После подписки клиента значение растёт на 1 каждую секунду.
-Запуск: sudo python3 gatt-server-skeleton.py
+Запуск: sudo python3 gatt-server-skeleton.py [hci0]
 
-Зависимости: pip install dbus-next
+Зависимости: pip install dbus-fast
 """
 import asyncio
-from dbus_next.aio import MessageBus
-from dbus_next.service import ServiceInterface, method, dbus_property, PropertyAccess
-from dbus_next import BusType
+import sys
+from dbus_fast.aio import MessageBus
+from dbus_fast.service import ServiceInterface, method, dbus_property, PropertyAccess
+from dbus_fast import BusType
 
 SERVICE_UUID = "12345678-1234-5678-1234-56789abcdef0"
 CHAR_UUID    = "12345678-1234-5678-1234-56789abcdef1"
 
 BLUEZ = "org.bluez"
-ADAPTER_PATH = "/org/bluez/hci0"
+ADAPTER_PATH = "/org/bluez/" + (sys.argv[1] if len(sys.argv) > 1 else "hci0")
 
 APP_PATH      = "/com/example/gatt"
 SERVICE_PATH  = f"{APP_PATH}/service0"
@@ -82,7 +83,7 @@ class Characteristic(ServiceInterface):
     @method()
     def ReadValue(self, options: "a{sv}") -> "ay":  # noqa: F722
         print(f"ReadValue called, returning {self._value.hex()}")
-        return self._value  # для "ay" dbus-next принимает только bytes, не list
+        return self._value  # для "ay" dbus-fast принимает только bytes, не list
 
     @method()
     def WriteValue(self, value: "ay", options: "a{sv}"):  # noqa: F722
@@ -109,7 +110,7 @@ class Characteristic(ServiceInterface):
 async def main():
     bus = await MessageBus(bus_type=BusType.SYSTEM).connect()
     # org.freedesktop.DBus.ObjectManager писать не нужно: на GetManagedObjects
-    # dbus-next отвечает сам и собирает свойства всех объектов ниже APP_PATH.
+    # dbus-fast отвечает сам и собирает свойства всех объектов ниже APP_PATH.
     bus.export(SERVICE_PATH, Service())
     bus.export(CHAR_PATH, Characteristic())
 

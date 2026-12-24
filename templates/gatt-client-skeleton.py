@@ -4,7 +4,7 @@
 Использует bleak — самый удобный кросс-платформенный BLE-клиент.
 Установка: pip install bleak
 
-Запуск: ./gatt-client-skeleton.py AA:BB:CC:DD:EE:FF
+Запуск: ./gatt-client-skeleton.py AA:BB:CC:DD:EE:FF [hci0]
 """
 import asyncio
 import sys
@@ -21,9 +21,9 @@ async def discover():
         print(f"  {d.address}  rssi={adv.rssi}  {adv.local_name or d.name or '<no name>'!r}")
 
 
-async def interact(address: str):
-    async with BleakClient(address) as client:
-        print(f"connected, MTU={client.mtu_size}")
+async def interact(address: str, adapter: str):
+    async with BleakClient(address, bluez={"adapter": adapter}) as client:
+        print("connected")
         for svc in client.services:
             print(f"[Service] {svc.uuid}")
             for char in svc.characteristics:
@@ -55,7 +55,7 @@ def main():
     if len(sys.argv) < 2:
         asyncio.run(discover())
     else:
-        asyncio.run(interact(sys.argv[1]))
+        asyncio.run(interact(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "hci0"))
 
 
 if __name__ == "__main__":
