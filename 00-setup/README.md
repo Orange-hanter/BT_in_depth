@@ -25,7 +25,11 @@
 - PipeWire 1.0+.
 - Tools: `bluez`, `bluez-tools`, `bluetuith` (TUI), `wireshark`, `dpkg-source` (для пересборки BlueZ).
 - Headers: `libbluetooth-dev`, `libdbus-1-dev`, `linux-headers-*`.
-- Python: `dbus-next`, `bleak` (в venv).
+- Python: `dbus-fast`, `bleak` (в venv).
+
+### Без железа
+
+Большую часть модулей 02–05, uhid из 06 и свой драйвер из 08 можно пройти на [виртуальном стенде](../lab/README.md): два эмулируемых контроллера в ВМ. Нужен только Linux с Docker.
 
 ## Поток модуля
 

@@ -37,6 +37,10 @@ OCF_NAMES = {
     (0x08, 0x000b): "LE_Set_Scan_Parameters",
     (0x08, 0x000c): "LE_Set_Scan_Enable",
     (0x08, 0x000d): "LE_Create_Connection",
+    # контроллер с extended advertising (Bluetooth 5) получает от ядра эти:
+    (0x08, 0x0041): "LE_Set_Extended_Scan_Parameters",
+    (0x08, 0x0042): "LE_Set_Extended_Scan_Enable",
+    (0x08, 0x0043): "LE_Extended_Create_Connection",
     # ... добавь самые частые из cheatsheets/hci-commands.md
 }
 

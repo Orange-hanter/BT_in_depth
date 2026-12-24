@@ -73,6 +73,8 @@ setsockopt(s, SOL_HCI, HCI_FILTER, &flt, sizeof(flt));
 // 5) Через N секунд: LE_Set_Scan_Enable Enable=0
 ```
 
+Если ответ — `Command Disallowed` (0x0C), ядро или `bluetoothd` уже использовали extended-команды (0x0041, 0x0042): смешивать их со старыми до `HCI_Reset` нельзя. Останови `bluetoothd` и сделай `hciconfig hci0 reset` или перейди на extended-вариант.
+
 Используй `hci_send_cmd(s, ogf, ocf, plen, params)`. Для read events — `read(s, buf, sizeof(buf))` с pre-set фильтром.
 
 ### 5. Декодировать advertising data

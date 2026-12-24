@@ -1,0 +1,86 @@
+#!/bin/bash
+# Проверяет шаблоны и примеры курса на настоящих ядре и bluetoothd.
+# Запуск с хоста: lab/run.sh bash check/lab.sh
+set -u
+cd "$(dirname "$0")/.."
+. lab/env.sh
+T=$(mktemp -d); failed=0
+
+ok()   { echo "ok    $1"; }
+fail() { echo "FAIL  $1"; sed 's/^/      /' "$2" | tail -15; failed=1; }
+# expect ИМЯ ФАЙЛ ШАБЛОН... — в файле должны найтись все шаблоны
+expect() {
+    local name=$1 file=$2 p; shift 2
+    for p; do grep -qE -- "$p" "$file" || { echo "(не найдено: $p)" >>"$file"; fail "$name" "$file"; return; }; done
+    ok "$name"
+}
+# block ФАЙЛ.md ЯЗЫК НОМЕР — достать блок кода из текста
+block() { "$PY" - "$@" <<'P'
+import re, sys
+text = open(sys.argv[1], encoding="utf-8").read()
+print(re.findall(r"^```%s\n(.*?)^```" % sys.argv[2], text, re.S | re.M)[int(sys.argv[3])])
+P
+}
+
+# --- C-шаблоны
+if make -s -B -C templates CFLAGS="-std=gnu11 -O2 -Wall -Wextra -Wshadow -Werror" >$T/make 2>&1 \
+   && gcc -Wall -Wextra -Werror check/l2cap-echo.c -o $T/echo -lbluetooth >>$T/make 2>&1
+then ok "C-шаблоны компилируются без предупреждений"; else fail "C-шаблоны" $T/make; fi
+
+timeout 10 templates/hci-raw 0 >$T/raw 2>&1; expect "hci-raw" $T/raw 'Manufacturer: 0x05f1'
+
+# --- GATT: сервер и реклама на hci1, клиент на hci0, слушатель D-Bus рядом
+$PY templates/dbus-listener.py >$T/listen 2>&1 & L=$!
+$PY templates/gatt-server-skeleton.py hci1 >$T/server 2>&1 & S=$!
+$PY templates/advertise.py hci1 >$T/adv 2>&1 & A=$!
+sleep 2
+timeout 40 $PY templates/gatt-client-skeleton.py "$ADDR1" hci0 >$T/client 2>&1
+expect "gatt-client + gatt-server" $T/client '56789abcdef1 \(read,write,notify\)' 'value: 00' 'NOTIFY: 01' 'NOTIFY: 05'
+expect "gatt-server: подписка" $T/server 'ReadValue called' '^StartNotify' '^StopNotify'
+expect "dbus-listener" $T/listen 'listening for BlueZ' 'Connected = True' '0xffff|65535'
+if grep -qE 'Traceback|Error:' $T/adv $T/listen $T/server $T/client; then cat $T/adv $T/listen >$T/tb; fail "Python без исключений" $T/tb; else ok "Python без исключений"; fi
+
+# --- LE CoC
+stdbuf -oL templates/le-l2cap-server >$T/coc 2>&1 & C=$!
+sleep 1
+timeout 20 $T/echo "$ADDR0" "$ADDR1" >$T/echo.log 2>&1; echo "rc=$?" >>$T/echo.log
+expect "le-l2cap-server: эхо" $T/echo.log '^rc=0'
+kill $L $S $A $C 2>/dev/null
+
+# --- uhid: ядро должно увидеть клавиатуру и три нажатия 'a'
+# Читатель стартует первым: шаблон начинает печатать через секунду после создания устройства
+timeout 10 $PY - >$T/uhid 2>&1 <<'P' &
+import glob, struct, time
+def find():
+    for name in glob.glob("/sys/class/input/event*/device/name"):
+        if open(name).read().strip() == "lab-virt-kbd":
+            return name
+while not (name := find()):
+    time.sleep(0.05)
+time.sleep(0.2)   # udev создаёт узел в /dev/input
+presses = 0
+with open("/dev/input/" + name.split("/")[4], "rb", buffering=0) as f:
+    while presses < 3:
+        _, _, etype, code, value = struct.unpack("llHHi", f.read(24))
+        presses += (etype, code, value) == (1, 30, 1)    # EV_KEY, KEY_A, нажатие
+print("presses:", presses)
+P
+U=$!
+sleep 0.5; templates/uhid-keyboard; wait $U; expect "uhid-keyboard" $T/uhid 'presses: 3'
+
+# --- btsnoop: число записей парсера и btmon совпадает
+for f in samples/*.snoop; do
+    a=$($PY templates/btsnoop-parser.py "$f" | grep -cv '^#')
+    b=$(btmon -r "$f" 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | grep -cE '^[<>@=] ')
+    [ "$a" = "$b" ] && [ "$a" -gt 0 ] && ok "btsnoop-parser $f ($a)" \
+        || { echo "парсер: $a, btmon: $b" >$T/snoop; fail "btsnoop-parser $f" $T/snoop; }
+done
+
+# --- Драйвер из проекта 23
+mkdir $T/km && block 08-drivers-firmware/project-23-custom-driver.md c 0 >$T/km/fake-bt.c \
+    && block 08-drivers-firmware/project-23-custom-driver.md Makefile 0 >$T/km/Makefile
+{ make -s -C $T/km && insmod $T/km/fake-bt.ko && sleep 1 && hciconfig -a; rmmod fake_bt; dmesg | tail -20; } >$T/drv 2>&1
+expect "драйвер project-23: сборка и загрузка" $T/drv '^hci2:'
+grep -qE 'BUG:|Oops|WARNING:' <(dmesg) && { dmesg | tail -30 >$T/oops; fail "ядро без ошибок" $T/oops; } || ok "ядро без ошибок"
+
+exit $failed

@@ -22,7 +22,7 @@
 2. Загляни в [STUDY_TIPS.md](STUDY_TIPS.md) и [GLOSSARY.md](GLOSSARY.md).
 3. Открой [TROUBLESHOOTING.md](TROUBLESHOOTING.md) — может быть, твоя _текущая_ боль уже описана. Это первая мотивация двигаться дальше.
 4. Иди в [00-setup/](00-setup/README.md) и собери лабораторию.
-5. По модулям: сначала `warmup.md`, потом проекты, потом `checkpoint.md`.
+5. По модулям: сначала `warmup.md`, потом проекты, потом `checkpoint.md`, сверка — `answers.md`.
 
 ## Шпаргалки и справка
 
@@ -32,6 +32,8 @@
 - [TROUBLESHOOTING.md](TROUBLESHOOTING.md) — лечение типовых болей.
 - [READING.md](READING.md) — спецификации, книги, blog'и, доклады.
 - [cheatsheets/](cheatsheets/) — bluetoothctl, btmgmt, btmon, D-Bus API BlueZ, Wireshark для BT, HCI commands.
+- [lab/](lab/README.md) — виртуальный стенд: два эмулируемых контроллера, железо не нужно.
+- [samples/](samples/README.md) — эталонные трассы btsnoop с заданиями и ответами.
 - [templates/](templates/) — скелеты для GATT-серверов, HCI-программ, парсеров btsnoop, driver'ов.
 
 ## Как устроен курс
@@ -41,6 +43,7 @@ NN-module-name/
 ├── README.md         — обзор, цели, что прочитать в спеке и в дереве ядра
 ├── warmup.md         — короткие упражнения (30–90 мин)
 ├── checkpoint.md     — самопроверка
+├── answers.md        — ответы на вопросы самопроверки (модули 00–09)
 └── project-NN-*.md   — проекты модуля
 ```
 
@@ -67,7 +70,7 @@ NN-module-name/
 - Linux 6.6 LTS+ на хосте (для свежих BlueZ-фич и LE Audio в kernel).
 - BlueZ 5.66+ (LE Audio, ISO). Лучше 5.72+.
 - PipeWire 1.0+ для аудио-стека.
-- Минимум один USB-BT-донгл (RTL/CSR/Intel/Broadcom — каждый со своим характером).
+- Минимум один USB-BT-донгл (RTL/CSR/Intel/Broadcom — каждый со своим характером). Большая часть модулей 02–05 проходится и без него, на [lab/](lab/README.md).
 - Опционально: nRF52840 USB dongle для роли «sniffer» и для своего LE-устройства, донгл на TI CC2652P под Sniffle, Raspberry Pi с UART-BT (для UART-стека), Ubertooth One.
 
 ## Принципы
@@ -75,5 +78,9 @@ NN-module-name/
 1. **Спека — это закон.** Bluetooth-стандарт (5.x) — твой первый источник. Любая статья — _вторичная_.
 2. **`btmon` всегда включён.** Параллельный canonical trace всего, что происходит. Без него — гадание.
 3. **Понимать оба стека: kernel и userland.** BlueZ — двухуровневая система; без понимания обоих звеньев баги непочинимы.
-4. **Делать руками, потом через библиотеки.** Hello-GATT сначала через raw HCI, потом через `dbus-next`, потом через C+sd-bus.
+4. **Делать руками, потом через библиотеки.** Hello-GATT сначала через raw HCI, потом через `dbus-fast`, потом через C+sd-bus.
 5. **Документировать вендорские отклонения.** Не бывает «правильного BT» — есть «правильный _в этом_ чипсете». Каждый эксперимент — заметка в `lab-notes/`.
+
+## Проверка курса
+
+`make docs` проверяет ссылки, блоки кода и полноту ответов. `make lab` запускает шаблоны и пример драйвера на виртуальных контроллерах с настоящими ядром и `bluetoothd`. То же делает [workflow](.github/workflows/check.yml) для GitHub.
