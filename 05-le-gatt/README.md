@@ -11,6 +11,7 @@ GATT — самый видимый «современный BT». Все IoT, we
 - Security: encryption requirements per attribute.
 - Connection parameters: interval, latency, supervision timeout; их влияние на скорость.
 - Приватность: RPA, IRK, bonding.
+- Кэш GATT: Service Changed, Database Hash.
 - Свой GATT server с custom service.
 - GATT client с notify subscription.
 
@@ -39,8 +40,9 @@ GATT — самый видимый «современный BT». Все IoT, we
 | 14 | [project-14-gatt-server.md](project-14-gatt-server.md) | Свой GATT-сервер                  |
 | 31 | [project-31-conn-params.md](project-31-conn-params.md) | Параметры соединения и скорость   |
 | 32 | [project-32-privacy-access.md](project-32-privacy-access.md) | RPA, bonding, защита атрибутов |
+| 33 | [project-33-gatt-cache.md](project-33-gatt-cache.md) | Кэш GATT, Service Changed     |
 
-Проекты 31 и 32 добавлены позже остальных, поэтому номера не по порядку. Проходи их после 14.
+Проекты 31–33 добавлены позже остальных, поэтому номера не по порядку. Проходи их после 14.
 
 ## Критерий
 

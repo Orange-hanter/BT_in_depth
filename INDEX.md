@@ -16,11 +16,12 @@
 | 09 | l2cap-sco             | [Echo-сервер на L2CAP](04-l2cap-sco/project-09-l2cap-server.md)                 | 6    | ★★   |
 | 10 | l2cap-sco             | [RFCOMM serial bridge](04-l2cap-sco/project-10-rfcomm.md)                       | 6    | ★★   |
 | 11 | l2cap-sco             | [SCO/eSCO audio dump](04-l2cap-sco/project-11-sco-audio.md)                     | 8    | ★★★  |
-| 12 | le-gatt               | [Scan + advertise](05-le-gatt/project-12-scan-advertise.md)                     | 8    | ★★   |
-| 13 | le-gatt               | [GATT-клиент: heart rate / battery](05-le-gatt/project-13-gatt-client.md)       | 10   | ★★★  |
+| 12 | le-gatt               | [Scan + advertise](05-le-gatt/project-12-scan-advertise.md)                     | 10   | ★★   |
+| 13 | le-gatt               | [GATT-клиент: heart rate / battery](05-le-gatt/project-13-gatt-client.md)       | 12   | ★★★  |
 | 14 | le-gatt               | [Свой GATT-сервер](05-le-gatt/project-14-gatt-server.md)                        | 10   | ★★★  |
 | 31 | le-gatt               | [Параметры соединения и скорость](05-le-gatt/project-31-conn-params.md)         | 8    | ★★★  |
 | 32 | le-gatt               | [Приватность и доступ к атрибутам](05-le-gatt/project-32-privacy-access.md)     | 8    | ★★★  |
+| 33 | le-gatt               | [Кэш GATT и Service Changed](05-le-gatt/project-33-gatt-cache.md)               | 6    | ★★★  |
 | 15 | hid                   | [Виртуальная клавиатура через uhid](06-hid/project-15-uhid-virtual.md)          | 6    | ★★   |
 | 16 | hid                   | [Отладка реальной BT-клавиатуры/мыши](06-hid/project-16-debug-hid-device.md)    | 6    | ★★   |
 | 17 | hid                   | [Linux как BT-клавиатура для другого хоста](06-hid/project-17-emulate-host.md)       | 6    | ★★★  |

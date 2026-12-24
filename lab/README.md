@@ -7,6 +7,7 @@
 ```bash
 lab/run.sh                                   # оболочка внутри ВМ
 lab/run.sh bash check/lab.sh                 # проверить шаблоны курса
+lab/run.sh bash check/lab.sh le              # только часть: core, le или privacy
 lab/run.sh lab/record.sh                     # перезаписать samples/
 ```
 
@@ -27,11 +28,11 @@ $PY templates/gatt-client-skeleton.py $ADDR1 hci0
 | 02 HCI | все проекты | вендорные команды |
 | 03 BlueZ | D-Bus, агент, mgmt | — |
 | 04 L2CAP, SCO | L2CAP, LE CoC, RFCOMM | звук через SCO |
-| 05 LE и GATT | сканер, реклама, клиент, сервер, параметры соединения, privacy | проверка с телефоном, RSSI, PHY, Data Length, замер скорости |
+| 05 LE и GATT | сканер, реклама, клиент, сервер, маяки, параметры соединения, privacy, кэш, EATT | проверка с телефоном, RSSI, фильтры сканирования, PHY, Data Length, замер скорости |
 | 06 HID | uhid | клавиатуры, HOGP с телефоном |
 | 08 Драйверы | свой драйвер (project-23) | `btusb`, загрузка firmware |
 
-Модули 07 и 09 требуют настоящих устройств. Проверка `check/lab.sh` покрывает шаблоны, raw HCI scan (проект 04), RFCOMM с мостом на pty (проект 10), параметры соединения (31), доступ и приватность (32) и загрузку драйвера.
+Модули 07 и 09 требуют настоящих устройств. Проверка `check/lab.sh` покрывает шаблоны, raw HCI scan (проект 04), RFCOMM с мостом на pty (проект 10), маяки (12), сырой ATT (13), параметры соединения (31), доступ и приватность (32), кэш GATT (33) и загрузку драйвера.
 
 ## Особенности
 
@@ -40,6 +41,8 @@ $PY templates/gatt-client-skeleton.py $ADDR1 hci0
 - `btvirt` мягче настоящего контроллера: не проверяет маску событий и не возвращает `Command Disallowed`, когда смешаны legacy- и extended-команды.
 - `LE_Set_PHY`, `LE_Read_PHY` и `LE_Set_Data_Length` `btvirt` не поддерживает: `Unknown HCI Command`. Скорость передачи на стенде показывает работу процессора, а не радио.
 - Обе стороны обслуживает один `bluetoothd`. Если подтверждение pairing нужно обеим сразу, один агент не справится: зарегистрируй двух в разных соединениях D-Bus, как в [check/gatt-access.py](../check/gatt-access.py).
+- Filter Accept List `btvirt` принимает, но не применяет.
+- `bleak` иногда рвёт связь сразу после подключения: BlueZ отвечает на `Connect()` раньше, чем сообщает `Connected=True`. Повтори подключение, как в [check/ble.py](../check/ble.py).
 - Логи: `/tmp/bluetoothd.log`, `/tmp/btvirt.log`.
 - Изменения вне `/course` пропадают после выхода.
 

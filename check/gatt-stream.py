@@ -14,7 +14,7 @@ import struct
 import sys
 import time
 
-from bleak import BleakClient, BleakScanner
+from ble import connect
 from dbus_fast import BusType
 from dbus_fast.aio import MessageBus
 from dbus_fast.service import PropertyAccess, ServiceInterface, dbus_property, method
@@ -110,10 +110,7 @@ async def client(address, adapter, count):
         if seen[-1] == count - 1:
             done.set()
 
-    device = await BleakScanner.find_device_by_address(address, 10, bluez={"adapter": adapter})
-    if device is None:
-        sys.exit(f"{address}: не найден за 10 с")
-    async with BleakClient(device, bluez={"adapter": adapter}) as c:
+    async with connect(address, adapter) as c:
         await c.start_notify(STREAM_UUID, on_data)
         await c.write_gatt_char(STREAM_UUID, struct.pack("<I", count), response=True)
         try:

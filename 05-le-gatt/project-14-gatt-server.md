@@ -54,6 +54,8 @@ class BatteryLevel(ServiceInterface):
     ...
 ```
 
+Длинное значение клиент читает частями. На каждую BlueZ вызывает `ReadValue` заново с ключом `offset` в `options`, и вернуть нужно остаток значения с этого места ([проект 13](project-13-gatt-client.md), этап 7).
+
 ### 3. Add notify
 
 Добавь характеристику с flags `["read", "notify"]`. Дескриптор `0x2902` автоматически добавляется bluez'ем при `notify` flag.

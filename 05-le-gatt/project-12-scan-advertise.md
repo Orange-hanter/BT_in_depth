@@ -96,17 +96,51 @@ Build adv_data руками: `[02][01][06]` — Flags AD, LE General Discoverabl
 
 Сравни байт-к-байт AD-data, посланный и принятый.
 
+### 8. Маяки: iBeacon и Eddystone
+
+Маяк рекламируется без возможности соединения, все данные лежат в AD-structures. Форматов два:
+
+| Формат | Где лежит | Данные |
+|---|---|---|
+| iBeacon | Manufacturer Data, company 0x004C | `02 15`, UUID (16 байт), major (2), minor (2), мощность на 1 м (1) |
+| Eddystone-URL | Service Data, UUID 0xFEAA | `10`, мощность на 0 м (1), код схемы (1), сжатый URL |
+
+- major и minor в iBeacon — **big-endian**, хотя почти всё в Bluetooth little-endian.
+- Мощность — число со знаком: `C5` — это −59 dBm.
+- В Eddystone схема и окончания URL заменены кодами: `03` — `https://`, `07` — `.com`.
+- Не всё с company ID 0x004C — iBeacon. Проверяй `02 15` и длину.
+
+Рекламируй маяк через `LEAdvertisement1` с `Type = "broadcast"` и свойствами `ManufacturerData` или `ServiceData`. Добавь разбор обоих форматов в свой scanner. Рабочий пример — [check/beacon.py](../check/beacon.py); сначала напиши свой.
+
+Расстояние по RSSI и мощности оценивается грубо: стена, рука или поворот антенны меняют RSSI сильнее, чем пара метров.
+
+### 9. Фильтры контроллера (железо)
+
+Без фильтров контроллер будит хост на каждый пакет рекламы. Сократить поток можно двумя способами:
+
+1. **Дубликаты.** Поле `Filter_Duplicates = 1` в `LE_Set_Scan_Enable`.
+2. **Filter Accept List.** `LE_Clear_Filter_Accept_List` (0x08|0x0010), `LE_Add_Device_To_Filter_Accept_List` (0x08|0x0011) с типом адреса и адресом, затем `Scanning_Filter_Policy = 1` в параметрах сканирования.
+
+Посчитай отчёты за 10 секунд в четырёх режимах: без фильтров, с каждым отдельно и с обоими. Затем ответь:
+
+- Что будет, если менять список во время сканирования с этим фильтром?
+- Почему устройство с RPA пропадёт из списка после смены адреса и как это решает Resolving List? (См. [проект 32](project-32-privacy-access.md).)
+- С фильтром дубликатов приложение не увидит изменения RSSI. Когда это мешает?
+
+На стенде опыт не получится: `btvirt` принимает эти команды, но список не применяет. Как совместить команды сканирования с работой ядра, написано в [проекте 04](../02-hci/project-04-raw-hci.md), раздел «Если scan не работает».
+
 ## Критерии успеха
 
 - Scanner декодирует ≥ 10 разных AD-types корректно.
 - Linux advertises с manufacturer data + service UUIDs.
 - Phone scanner (nRF Connect) видит твой Linux точно так, как ожидается.
 - На extended-advertise: payload > 31 байт прокидывается.
+- Scanner отличает iBeacon от других данных Apple и разбирает Eddystone-URL.
 
 ## Расширения
 
-- Сделай BLE-beacon (iBeacon / Eddystone / AltBeacon формат).
-- Реализуй RPA (Resolvable Private Address) — нужно `LE_Set_Random_Address` с правильной структурой + IRK.
+- Добавь форматы Eddystone-UID, Eddystone-TLM и AltBeacon.
+- Рекламируйся с собственным RPA: `LE_Set_Random_Address` и генератор адреса из [проекта 32](project-32-privacy-access.md).
 - Сделай scanner с фильтрацией по company-id.
 
 ## Ресурсы
