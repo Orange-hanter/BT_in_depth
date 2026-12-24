@@ -98,6 +98,10 @@ mkdir $T/km && block 08-drivers-firmware/project-23-custom-driver.md c 0 >$T/km/
     && block 08-drivers-firmware/project-23-custom-driver.md Makefile 0 >$T/km/Makefile
 { make -s -C $T/km && insmod $T/km/fake-bt.ko && sleep 1 && hciconfig -a; rmmod fake_bt; dmesg | tail -20; } >$T/drv 2>&1
 expect "драйвер project-23: сборка и загрузка" $T/drv '^hci2:'
-if dmesg | grep -E -A3 'BUG:|Oops|WARNING:' >$T/oops; then fail "ядро без ошибок" $T/oops; else ok "ядро без ошибок"; fi
+# Только сообщения после загрузки Bluetooth: раньше ядро пишет WARNING об уязвимостях процессора
+dmesg | sed -n '/Bluetooth: Core ver/,$p' >$T/dmesg
+if [ ! -s $T/dmesg ]; then echo "в dmesg нет 'Bluetooth: Core ver'" >$T/oops; fail "ядро без ошибок" $T/oops
+elif grep -E -A3 'BUG:|Oops|WARNING:' $T/dmesg >$T/oops; then fail "ядро без ошибок" $T/oops
+else ok "ядро без ошибок"; fi
 
 exit $failed
