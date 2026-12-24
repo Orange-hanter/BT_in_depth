@@ -1,11 +1,10 @@
 // uhid-keyboard.c — virtual HID keyboard через /dev/uhid.
 // Сборка: cc -O2 -Wall uhid-keyboard.c -o uhid-keyboard
-// Запуск: sudo ./uhid-keyboard       # затем буквы будут "вводиться"
+// Запуск: sudo modprobe uhid && sudo ./uhid-keyboard       # затем буквы будут "вводиться"
 //
 // Этот шаблон полезен для модуля 06: понять HID report и uhid-протокол,
 // а затем переиспользовать для BT HID hosting (project-17).
 
-#include <errno.h>
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -13,7 +12,6 @@
 #include <unistd.h>
 #include <linux/uhid.h>
 #include <linux/input.h>
-#include <sys/select.h>
 
 static const unsigned char rdesc[] = {
     0x05, 0x01,        // Usage Page (Generic Desktop)
@@ -33,7 +31,7 @@ static const unsigned char rdesc[] = {
     0x95, 0x06,        //   Report Count (6)
     0x75, 0x08,        //   Report Size (8)
     0x15, 0x00,
-    0x25, 0xFF,
+    0x26, 0xFF, 0x00,  //   Logical Max (255): в один байт не влезает, 0x25 0xFF = -1
     0x05, 0x07,
     0x19, 0x00,
     0x29, 0xFF,
@@ -88,6 +86,8 @@ int main(void)
         send_input(fd, 0, 0x00);
         usleep(420 * 1000);
     }
+    struct uhid_event ev = { .type = UHID_DESTROY };
+    uhid_write(fd, &ev);
     close(fd);
     return 0;
 }

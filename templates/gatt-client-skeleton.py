@@ -14,9 +14,11 @@ from bleak import BleakClient, BleakScanner
 
 async def discover():
     print("scanning 5s...")
-    devices = await BleakScanner.discover(timeout=5.0)
-    for d in devices:
-        print(f"  {d.address}  rssi={d.rssi}  {d.name or '<no name>'}")
+    # RSSI лежит в AdvertisementData: из BLEDevice его убрали в bleak 1.0
+    found = await BleakScanner.discover(timeout=5.0, return_adv=True)
+    for d, adv in found.values():
+        # имя задаёт чужое устройство: !r экранирует управляющие последовательности терминала
+        print(f"  {d.address}  rssi={adv.rssi}  {adv.local_name or d.name or '<no name>'!r}")
 
 
 async def interact(address: str):
@@ -29,7 +31,7 @@ async def interact(address: str):
                 print(f"  [Char] {char.uuid} ({flags}) handle={char.handle}")
                 if "read" in char.properties:
                     try:
-                        val = await client.read_gatt_char(char.uuid)
+                        val = await client.read_gatt_char(char)
                         print(f"      value: {val.hex()}")
                     except Exception as e:
                         print(f"      read error: {e}")
@@ -43,9 +45,9 @@ async def interact(address: str):
                     print(f"\nsubscribing to {char.uuid}...")
                     def handler(_sender, data):
                         print(f"  NOTIFY: {data.hex()}")
-                    await client.start_notify(char.uuid, handler)
+                    await client.start_notify(char, handler)
                     await asyncio.sleep(15)
-                    await client.stop_notify(char.uuid)
+                    await client.stop_notify(char)
                     return
 
 

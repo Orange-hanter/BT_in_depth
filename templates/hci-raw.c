@@ -6,11 +6,8 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <string.h>
 #include <unistd.h>
-#include <errno.h>
 #include <sys/socket.h>
-#include <sys/ioctl.h>
 
 #include <bluetooth/bluetooth.h>
 #include <bluetooth/hci.h>
@@ -24,7 +21,7 @@ int main(int argc, char **argv)
     int sock = hci_open_dev(dev_id);
     if (sock < 0) { perror("hci_open_dev"); return 1; }
 
-    // Версия libbluetooth предоставляет удобную обёртку hci_send_req.
+    // hci_send_req сам ставит HCI-фильтр, шлёт команду и ждёт Command Complete.
     struct hci_request rq = {0};
     read_local_version_rp rsp;
     rq.ogf    = OGF_INFO_PARAM;          // 0x04

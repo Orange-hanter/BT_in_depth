@@ -8,13 +8,12 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
-#include <errno.h>
 #include <sys/socket.h>
 
 #include <bluetooth/bluetooth.h>
 #include <bluetooth/l2cap.h>
 
-#define PSM 0x0083   // valid LE CoC PSM (must be >= 0x80 for fixed)
+#define PSM 0x0083   // LE: 0x0001-0x007F назначает SIG, 0x0080-0x00FF — dynamic
 
 int main(void)
 {
@@ -48,7 +47,7 @@ int main(void)
             ssize_t n = read(cli, buf, sizeof(buf));
             if (n <= 0) break;
             // echo back
-            write(cli, buf, n);
+            if (write(cli, buf, n) != n) { perror("write"); break; }
         }
         close(cli);
         printf("client %s disconnected\n", addr);

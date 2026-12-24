@@ -32,7 +32,7 @@ class Advertisement(ServiceInterface):
     @dbus_property(PropertyAccess.READ)
     def ManufacturerData(self) -> "a{qv}":  # noqa: F722
         # 0xFFFF — test/example company. payload = b'\x01\x02\x03'
-        return {0xFFFF: Variant("ay", [1, 2, 3])}
+        return {0xFFFF: Variant("ay", b"\x01\x02\x03")}
 
     @method()
     def Release(self):

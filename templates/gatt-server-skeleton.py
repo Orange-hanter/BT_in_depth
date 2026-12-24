@@ -2,15 +2,15 @@
 """gatt-server-skeleton.py — минимальный GATT-сервер через BlueZ D-Bus.
 
 Экспонирует один сервис с одной характеристикой (read/write/notify).
+После подписки клиента значение растёт на 1 каждую секунду.
 Запуск: sudo python3 gatt-server-skeleton.py
 
 Зависимости: pip install dbus-next
 """
 import asyncio
-import struct
 from dbus_next.aio import MessageBus
-from dbus_next.service import ServiceInterface, method, dbus_property, signal, PropertyAccess
-from dbus_next import BusType, Variant
+from dbus_next.service import ServiceInterface, method, dbus_property, PropertyAccess
+from dbus_next import BusType
 
 SERVICE_UUID = "12345678-1234-5678-1234-56789abcdef0"
 CHAR_UUID    = "12345678-1234-5678-1234-56789abcdef1"
@@ -46,6 +46,7 @@ class Characteristic(ServiceInterface):
         self._flags = ["read", "write", "notify"]
         self._value = b"\x00"
         self._notifying = False
+        self._notify_task = None
 
     @dbus_property(PropertyAccess.READ)
     def UUID(self) -> "s":  # noqa: F722
@@ -63,59 +64,54 @@ class Characteristic(ServiceInterface):
     def Notifying(self) -> "b":  # noqa: F722
         return self._notifying
 
+    @dbus_property(PropertyAccess.READ)
+    def Value(self) -> "ay":  # noqa: F722
+        return self._value
+
+    def set_value(self, value: bytes):
+        self._value = value
+        if self._notifying:
+            # PropertiesChanged на Value — так BlueZ узнаёт, что пора слать notification
+            self.emit_properties_changed({"Value": value})
+
+    async def _notify_loop(self):
+        while True:
+            await asyncio.sleep(1)
+            self.set_value(bytes([(self._value[0] + 1) & 0xFF if self._value else 0]))
+
     @method()
     def ReadValue(self, options: "a{sv}") -> "ay":  # noqa: F722
         print(f"ReadValue called, returning {self._value.hex()}")
-        return list(self._value)
+        return self._value  # для "ay" dbus-next принимает только bytes, не list
 
     @method()
     def WriteValue(self, value: "ay", options: "a{sv}"):  # noqa: F722
-        self._value = bytes(value)
+        self.set_value(bytes(value))
         print(f"WriteValue: {self._value.hex()}")
 
     @method()
     def StartNotify(self):
+        if self._notifying:
+            return
         self._notifying = True
+        self._notify_task = asyncio.get_running_loop().create_task(self._notify_loop())
         print("StartNotify")
 
     @method()
     def StopNotify(self):
         self._notifying = False
+        if self._notify_task:
+            self._notify_task.cancel()
+            self._notify_task = None
         print("StopNotify")
-
-
-class ObjectManager(ServiceInterface):
-    """org.freedesktop.DBus.ObjectManager на корне application."""
-    def __init__(self, service: Service, char: Characteristic):
-        super().__init__("org.freedesktop.DBus.ObjectManager")
-        self._service = service
-        self._char = char
-
-    @method()
-    def GetManagedObjects(self) -> "a{oa{sa{sv}}}":  # noqa: F722
-        return {
-            SERVICE_PATH: {
-                "org.bluez.GattService1": {
-                    "UUID":    Variant("s", SERVICE_UUID),
-                    "Primary": Variant("b", True),
-                }
-            },
-            CHAR_PATH: {
-                "org.bluez.GattCharacteristic1": {
-                    "UUID":    Variant("s", CHAR_UUID),
-                    "Service": Variant("o", SERVICE_PATH),
-                    "Flags":   Variant("as", ["read", "write", "notify"]),
-                }
-            },
-        }
 
 
 async def main():
     bus = await MessageBus(bus_type=BusType.SYSTEM).connect()
-    svc, char = Service(), Characteristic()
-    bus.export(APP_PATH, ObjectManager(svc, char))
-    bus.export(SERVICE_PATH, svc)
-    bus.export(CHAR_PATH, char)
+    # org.freedesktop.DBus.ObjectManager писать не нужно: на GetManagedObjects
+    # dbus-next отвечает сам и собирает свойства всех объектов ниже APP_PATH.
+    bus.export(SERVICE_PATH, Service())
+    bus.export(CHAR_PATH, Characteristic())
 
     # Регистрация приложения в BlueZ
     intro = await bus.introspect(BLUEZ, ADAPTER_PATH)

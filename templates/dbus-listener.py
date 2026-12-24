@@ -7,6 +7,7 @@
 import asyncio
 from dbus_next.aio import MessageBus
 from dbus_next import BusType
+from dbus_next.errors import DBusError, InterfaceNotFoundError
 
 
 async def main():
@@ -17,11 +18,39 @@ async def main():
     proxy = bus.get_proxy_object("org.bluez", "/", intro)
     om = proxy.get_interface("org.freedesktop.DBus.ObjectManager")
 
+    watched = set()
+    tasks = set()
+
+    async def watch(path):
+        """Подписаться на PropertiesChanged объекта path (один раз)."""
+        if path in watched:
+            return
+        watched.add(path)
+        try:
+            node = await bus.introspect("org.bluez", path)
+            props = bus.get_proxy_object("org.bluez", path, node).get_interface(
+                "org.freedesktop.DBus.Properties")
+        except (DBusError, InterfaceNotFoundError) as e:
+            watched.discard(path)
+            print(f"[SKIP] {path}: {e}")
+            return
+
+        def on_changed(iface, changed, _invalidated):
+            for k, v in changed.items():
+                print(f"[CHG] {path} {iface}.{k} = {v.value!r}")
+
+        props.on_properties_changed(on_changed)
+
+    # Значения печатаем через !r: имя и manufacturer data приходят из эфира,
+    # в них могут быть управляющие последовательности терминала.
     def on_added(path, ifaces):
         print(f"[ADDED] {path}")
         for name, props in ifaces.items():
             for k, v in props.items():
-                print(f"    {name}: {k} = {v.value}")
+                print(f"    {name}: {k} = {v.value!r}")
+        task = asyncio.get_running_loop().create_task(watch(path))
+        tasks.add(task)  # без ссылки задачу может собрать GC
+        task.add_done_callback(tasks.discard)
 
     def on_removed(path, ifaces):
         print(f"[REMOVED] {path} {ifaces}")
@@ -29,21 +58,9 @@ async def main():
     om.on_interfaces_added(on_added)
     om.on_interfaces_removed(on_removed)
 
-    # Также подписаться на PropertiesChanged для всех существующих объектов.
-    managed = await om.call_get_managed_objects()
-    for path, ifaces in managed.items():
-        intro2 = await bus.introspect("org.bluez", path)
-        po = bus.get_proxy_object("org.bluez", path, intro2)
-        try:
-            props = po.get_interface("org.freedesktop.DBus.Properties")
-            def make_cb(p):
-                def cb(iface, changed, invalidated):
-                    for k, v in changed.items():
-                        print(f"[CHG] {p} {iface}.{k} = {v.value}")
-                return cb
-            props.on_properties_changed(make_cb(path))
-        except Exception:
-            pass
+    # Объекты, которые уже существуют.
+    for path in await om.call_get_managed_objects():
+        await watch(path)
 
     print("listening for BlueZ events. Ctrl-C to quit.")
     await asyncio.Future()
