@@ -2,6 +2,8 @@
 
 ## Вопросы
 
+Сверка — [answers.md](answers.md).
+
 1. Какая граница между controller и host? Через что они общаются?
 2. Назови 5 опкодов HCI, которые обязательны для любого pairing'а BR/EDR.
 3. Почему LE Secure Connections безопаснее LE Legacy?

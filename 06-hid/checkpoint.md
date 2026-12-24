@@ -2,6 +2,8 @@
 
 ## Вопросы
 
+Сверка — [answers.md](answers.md).
+
 1. Чем HID Profile отличается от HOGP по транспорту?
 2. Какие L2CAP PSM использует BR/EDR HID?
 3. Какие GATT characteristics обязательны для HOGP?

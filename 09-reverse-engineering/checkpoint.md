@@ -2,6 +2,8 @@
 
 ## Вопросы
 
+Сверка — [answers.md](answers.md).
+
 1. Почему пассивный sniffing не может расшифровать LE SC traffic?
 2. Какой sniffer стоит купить первым — nRF52840 dongle, CC2652P (Sniffle) или Ubertooth, и почему?
 3. Что такое hop sequence в LE, и почему sniffer должен «следовать»?

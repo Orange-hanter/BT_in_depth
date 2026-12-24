@@ -2,6 +2,8 @@
 
 ## Вопросы
 
+Сверка — [answers.md](answers.md).
+
 1. Структура HCI command пакета на H4. Все поля.
 2. Структура HCI event пакета.
 3. Структура ACL пакета. Что такое PB Flag?
@@ -19,6 +21,8 @@
 - [ ] Своя мини-`hcitool` поддерживает `info`, `scan-le`, `connect-le`, `disconnect`.
 - [ ] btsnoop-parser выдаёт reasonable отчёт для реальной сессии.
 - [ ] Можешь _глядя_ на hex-стрингу длиной 4–10 байт сказать, что это за HCI command/event.
+
+Без железа: трассы и задания — в [samples/](../samples/README.md).
 
 ## Мини-задача
 

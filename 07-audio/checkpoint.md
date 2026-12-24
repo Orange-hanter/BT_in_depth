@@ -2,6 +2,8 @@
 
 ## Вопросы
 
+Сверка — [answers.md](answers.md).
+
 1. A2DP source vs sink — где source, где sink в паре «phone-наушники»?
 2. Что делает AVDTP_SET_CONFIGURATION? Какие параметры там оговариваются?
 3. Чем SBC отличается от AAC по подходу к компрессии?
@@ -23,4 +25,4 @@
 
 ## Мини-задача
 
-Открой `pactl list cards` своего bluez_card. Перечисли все профили и объясни, что значит каждый суффикс (`-sbc`, `-aac`, `-msbc`, `-head-unit`, `-audio-gateway`, `-sink`, `-source`, `-broadcast`).
+Открой `pactl list cards` своего bluez_card. Перечисли все профили и объясни, что значит каждый суффикс (`-sbc`, `-aac`, `-msbc`, `-head-unit`, `-audio-gateway`, `-sink`, `-source`).

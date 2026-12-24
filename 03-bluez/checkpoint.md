@@ -2,7 +2,9 @@
 
 ## Вопросы
 
-1. Какие интерфейсы экспонирует `org.bluez.Adapter1`?
+Сверка — [answers.md](answers.md).
+
+1. Какие интерфейсы есть у объекта адаптера `/org/bluez/hci0`?
 2. Что такое `SetDiscoveryFilter` и зачем нужен?
 3. Что такое `org.freedesktop.DBus.ObjectManager` и зачем у BlueZ всё через него?
 4. Что такое Agent, какие методы он реализует?
@@ -15,7 +17,7 @@
 
 ## Задачи
 
-- [ ] `bt-cli list/scan/connect/listen` работает на dbus-next.
+- [ ] `bt-cli list/scan/connect/listen` работает на dbus-fast.
 - [ ] Свой Agent с custom UX обрабатывает все типы запросов.
 - [ ] C-программа через mgmt-сокет делает power on + LE scan.
 - [ ] Можешь объяснить, какие HCI commands BlueZ генерирует при `Device1.Connect()`.

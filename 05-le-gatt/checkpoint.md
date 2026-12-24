@@ -2,6 +2,8 @@
 
 ## Вопросы
 
+Сверка — [answers.md](answers.md).
+
 1. Назови 5 ATT opcode'ов и для чего они.
 2. Что такое CCC дескриптор? Какое значение пишется чтобы включить notify?
 3. Чем notification отличается от indication?

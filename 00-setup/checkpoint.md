@@ -12,6 +12,8 @@
 
 ## Вопросы
 
+Сверка — [answers.md](answers.md).
+
 1. Где живут BT firmware-blob'ы в системе?
 2. Чем отличается `bluetoothctl` от `btmgmt` по уровню?
 3. Что такое `rfkill` и зачем нужен для BT?

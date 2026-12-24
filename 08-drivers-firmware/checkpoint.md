@@ -2,6 +2,8 @@
 
 ## Вопросы
 
+Сверка — [answers.md](answers.md).
+
 1. Что делает `btusb` и зачем нужны vendor-helpers (btintel и др.)?
 2. Как Linux идентифицирует подключённый USB BT-донгл?
 3. Где живут firmware-blob'ы для BT-чипов?

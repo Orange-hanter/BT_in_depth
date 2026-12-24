@@ -2,6 +2,8 @@
 
 ## Вопросы
 
+Сверка — [answers.md](answers.md).
+
 1. Что такое PSM и CID в L2CAP?
 2. Чем BR/EDR L2CAP отличается от LE CoC по flow control?
 3. Что такое ERTM и когда он нужен?

@@ -100,13 +100,17 @@ class HIDReport(ServiceInterface):
 ```python
 import sys
 
-KEYMAP = {'a': 0x04, 'b': 0x05, ..., 'A': (0x02, 0x04)}  # SHIFT+a
+SHIFT = 0x02
+KEYMAP = {" ": (0, 0x2C), "\n": (0, 0x28)}      # символ -> (modifier, usage)
+for i in range(26):
+    KEYMAP[chr(ord("a") + i)] = (0, 0x04 + i)
+    KEYMAP[chr(ord("A") + i)] = (SHIFT, 0x04 + i)
+# цифры и знаки препинания добавь сам: HID Usage Tables, страница 0x07
 
 for line in sys.stdin:
     for ch in line:
         if ch in KEYMAP:
-            mod, key = ...
-            send_report(mod, key)
+            send_report(*KEYMAP[ch])
             send_report(0, 0)   # release
 ```
 
