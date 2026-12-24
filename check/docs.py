@@ -9,8 +9,6 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-# Соседние курсы лежат вне этого репозитория: в CI их нет
-OUTSIDE_OK = ("../Linux_in_depth/",)
 FENCE = re.compile(r"^( *)```([\w+-]*)\n(.*?)^\1```", re.S | re.M)
 
 errors = []
@@ -30,7 +28,7 @@ def check(path):
     prose = FENCE.sub(lambda m: re.sub(r"[^\n]", " ", m[0]), text)
     for m in re.finditer(r"\]\(((?:\\.|[^)\s])+)\)", prose):
         target = re.sub(r"\\(.)", r"\1", m[1]).split("#")[0]
-        if not target or re.match(r"[a-z]+:", target) or target in OUTSIDE_OK:
+        if not target or re.match(r"[a-z]+:", target):
             continue
         if not os.path.exists(path.parent / target):
             err(path, text, m.start(), f"нет файла по ссылке {target}")
