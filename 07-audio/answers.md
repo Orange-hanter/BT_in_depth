@@ -47,10 +47,9 @@ CIS — поток внутри соединения: возможны оба н
 | Часть имени | Значение |
 |---|---|
 | `a2dp-sink` | карта — наушники, Linux отправляет им музыку |
-| `a2dp-source` | карта — телефон, Linux принимает звук |
 | `headset-head-unit` | HFP/HSP: звук и микрофон гарнитуры |
-| `headset-audio-gateway` | HFP/HSP: телефон, Linux в роли гарнитуры |
+| `audio-gateway` | карта — телефон: Linux принимает музыку (A2DP) и звонки (HFP/HSP). В PulseAudio это два профиля: `a2dp-source` и `headset-audio-gateway` |
 | `bap-sink`, `bap-source`, `bap-duplex` | LE Audio: воспроизведение, запись, оба направления |
-| `-sbc`, `-aac`, `-aptx`, `-ldac` | codec A2DP; без суффикса — выбран автоматически |
+| `-sbc`, `-aac`, `-aptx`, `-ldac` | codec A2DP; имя без суффикса — у codec'а с наивысшим приоритетом |
 | `-cvsd`, `-msbc` | codec HFP: 8 или 16 кГц |
 | `off` | профиль выключен, соединение остаётся |

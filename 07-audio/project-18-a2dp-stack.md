@@ -120,8 +120,8 @@ playerctl next
 - Linux sink: paired с phone, в `pactl list cards` появляется bluez source — phone стрим _в_ Linux.
 
 ```bash
-# для sink-mode:
-pactl set-card-profile bluez_card.AA_BB_.. a2dp-source
+# для sink-mode (в PulseAudio профиль называется a2dp-source):
+pactl set-card-profile bluez_card.AA_BB_.. audio-gateway
 # на телефоне выбери Linux-машину как аудиовыход
 ```
 
