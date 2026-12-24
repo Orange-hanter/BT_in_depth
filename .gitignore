@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Собранные C-шаблоны (templates/Makefile)
+*.o
+*.ko
+templates/hci-raw
+templates/le-l2cap-server
+templates/uhid-keyboard
+
+# Захваты: в них BD_ADDR, ключи сопряжения и чужой трафик
+*.snoop
+*.btsnoop
+*.pcap
+*.pcapng
+btsnoop_hci.log*
+
+# Прошивки: лицензия вендора не разрешает распространять
+*.sfi
+*.ddc
+*.hcd
