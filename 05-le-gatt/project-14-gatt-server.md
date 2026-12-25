@@ -54,6 +54,8 @@ class BatteryLevel(ServiceInterface):
     ...
 ```
 
+Длинное значение клиент читает частями. На каждую BlueZ вызывает `ReadValue` заново с ключом `offset` в `options`, и вернуть нужно остаток значения с этого места ([проект 13](project-13-gatt-client.md), этап 7).
+
 ### 3. Add notify
 
 Добавь характеристику с flags `["read", "notify"]`. Дескриптор `0x2902` автоматически добавляется bluez'ем при `notify` flag.
@@ -107,7 +109,7 @@ def Flags(self) -> 'as':
     return ["encrypt-read", "encrypt-write"]
 ```
 
-Теперь чтение _без_ паринга вернёт `Insufficient Authentication / Encryption`. Pair → можно читать.
+Теперь на чтение _без_ паринга сервер ответит `Insufficient Encryption` или `Insufficient Authentication`. Клиент на BlueZ сам начнёт pairing в ответ на эту ошибку, поэтому ищи её в `btmon`. Pair → можно читать. Подробно — [проект 32](project-32-privacy-access.md).
 
 ## Критерии успеха
 

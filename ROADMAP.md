@@ -30,12 +30,12 @@
 | 02 HCI                          | 24   | 42        |
 | 03 BlueZ + D-Bus                | 20   | 62        |
 | 04 L2CAP/RFCOMM/SCO             | 20   | 82        |
-| 05 LE + GATT                    | 28   | 110       |
-| 06 HID                          | 18   | 128       |
-| 07 Audio                        | 28   | 156       |
-| 08 Drivers & Firmware           | 24   | 180       |
-| 09 Reverse Engineering          | 34   | 214       |
-| 10 Capstone                     | 60+  | 274+      |
+| 05 LE + GATT                    | 54   | 136       |
+| 06 HID                          | 18   | 154       |
+| 07 Audio                        | 28   | 182       |
+| 08 Drivers & Firmware           | 24   | 206       |
+| 09 Reverse Engineering          | 34   | 240       |
+| 10 Capstone                     | 60+  | 300+      |
 
 ~7 месяцев при 10 ч/неделя, ~3 месяца full-time.
 

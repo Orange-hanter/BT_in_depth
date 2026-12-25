@@ -108,18 +108,51 @@ connect(s, ...);
 
 Если нет — найди ближайший LE-таг (MiBand, фитнес-браслет) и сделай read его публичных характеристик.
 
+### 6. Ошибки ATT намеренно
+
+Отправь своим raw-клиентом неверные запросы. Сначала предскажи код ошибки, потом проверь:
+
+| Запрос | Ожидание | Получено |
+|---|---|---|
+| Read, handle 0x0000 | | |
+| Write в объявление сервиса (handle 0x0001) | | |
+| Read By Type, начальный handle больше конечного | | |
+| Read By Type с несуществующим типом | | |
+| Неизвестный opcode 0x3E | | |
+| Read Request длиной 2 байта вместо 3 | | |
+| Read Blob со смещением за концом значения | | |
+
+Коды перечислены в [TROUBLESHOOTING.md](../TROUBLESHOOTING.md) и в Vol 3 Part F, раздел 3.4.1.
+
+Вторая сторона тоже может отправлять запросы: `bluetoothd` ищет сервисы и у тебя. Если на них не отвечать, через 30 секунд он сочтёт связь неисправной. Минимальный ответ — `Request Not Supported` (0x06), а на indication — `Handle Value Confirmation`.
+
+### 7. Длинные значения
+
+При MTU 23 за один запрос проходит 22 байта чтения и 20 байт записи. Запиши и прочитай 60 байт, не меняя MTU:
+
+1. **Запись.** `Prepare Write Request` (0x16) по 18 байт со смещением. Сервер возвращает те же данные, сравни их. Затем `Execute Write Request` (0x18) с флагом 0x01; флаг 0x00 отменяет всё накопленное.
+2. **Чтение.** `Read Request` (0x0A), затем `Read Blob Request` (0x0C) со смещением, пока ответ не окажется короче 22 байт.
+
+Сервер должен учитывать `offset` из `options` в `ReadValue`. Если вернуть значение целиком, BlueZ отправит клиенту его начало ещё раз, и данные испортятся без ошибки. Удали обработку `offset` из [templates/gatt-server-skeleton.py](../templates/gatt-server-skeleton.py) и убедись.
+
+С bleak и D-Bus всё это делает `bluetoothd`. Найди те же PDU в `btmon`.
+
+Рабочий пример этапов 3, 6 и 7 — [check/att-raw.c](../check/att-raw.c); сначала напиши свой.
+
 ## Критерии успеха
 
 - bleak-клиент читает HRM или Battery успешно.
 - D-Bus уровень: subscribe на notification, обрабатывает Value PropertiesChanged.
 - raw уровень: выполняет MTU exchange + service discovery, печатает таблицу handle/UUID.
 - В `btmon` видишь идентичные ATT-PDU между тремя реализациями.
+- Таблица ошибок заполнена, расхождения с предсказанием объяснены.
+- 60 байт записаны и прочитаны при MTU 23 без изменений.
 
 ## Расширения
 
 - Encrypted characteristic: при попытке read получаешь `Insufficient Encryption`. Запусти pair первым.
 - Multi-instance: подключись к 2 LE-устройствам одновременно. Linux поддерживает multiple LE peripheral connections.
-- Long Read: характеристика > MTU. Использует offset-based pagination.
+- Reliable Write: одним `Execute Write` примени изменения сразу двух характеристик.
 
 ## Ресурсы
 

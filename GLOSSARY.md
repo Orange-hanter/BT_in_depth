@@ -57,6 +57,9 @@
 - **UUID** — 16-битный для standardized, 128-битный для custom.
 - **Handle** — числовой ID характеристики/дескриптора в таблице атрибутов.
 - **MTU** — максимальный размер ATT-пакета. Дефолт 23 байта, можно расширить до сотен.
+- **Service Changed** — характеристика 0x2A05: сервер сообщает, что часть таблицы атрибутов изменилась.
+- **Database Hash** — характеристика 0x2B2A: контрольная сумма таблицы атрибутов для проверки кэша.
+- **EATT** — ATT в нескольких каналах L2CAP сразу (с BT 5.2).
 - **Indicate vs Notify** — indicate требует ACK от клиента, notify — нет.
 
 ## Профили (классические)
@@ -128,3 +131,6 @@
 - **LE Whitelist / Filter Accept List** — список «разрешённых» peer для приёма.
 - **Privacy Mode** — Network vs Device privacy (когда controller resolves RPA).
 - **Connection parameters** — Interval, Latency, Supervision Timeout — управляют LE connection life cycle.
+- **Connection event** — окно, в котором central и peripheral обмениваются пакетами; повторяется каждый Interval.
+- **Data Length Extension (DLE)** — пакет Link Layer до 251 байта вместо 27 (с BT 4.2). Не путать с ATT_MTU.
+- **LE PHY** — режим радио: 1M (обязательный), 2M (быстрее), Coded (дальше). 2M и Coded — с BT 5.0.

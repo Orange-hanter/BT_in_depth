@@ -11,7 +11,7 @@ import asyncio
 import sys
 from dbus_fast.aio import MessageBus
 from dbus_fast.service import ServiceInterface, method, dbus_property, PropertyAccess
-from dbus_fast import BusType
+from dbus_fast import BusType, DBusError
 
 SERVICE_UUID = "12345678-1234-5678-1234-56789abcdef0"
 CHAR_UUID    = "12345678-1234-5678-1234-56789abcdef1"
@@ -82,8 +82,13 @@ class Characteristic(ServiceInterface):
 
     @method()
     def ReadValue(self, options: "a{sv}") -> "ay":  # noqa: F722
-        print(f"ReadValue called, returning {self._value.hex()}")
-        return self._value  # для "ay" dbus-fast принимает только bytes, не list
+        # Длинное значение клиент читает частями: каждая часть — новый вызов со своим offset
+        offset = options["offset"].value if "offset" in options else 0
+        if offset > len(self._value):
+            raise DBusError("org.bluez.Error.InvalidOffset", "offset past the end")
+        value = self._value[offset:]
+        print(f"ReadValue called, returning {value.hex()}")
+        return value  # для "ay" dbus-fast принимает только bytes, не list
 
     @method()
     def WriteValue(self, value: "ay", options: "a{sv}"):  # noqa: F722
